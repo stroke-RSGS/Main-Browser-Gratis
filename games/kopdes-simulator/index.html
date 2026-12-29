@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kopdes Simulator 3D — Main Browser Gratis</title>
+  <title>Kopdes Simulator 3D v2 — Main Browser Gratis</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1120; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc; }
@@ -13,49 +13,53 @@
       display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; pointer-events: none;
     }
     .pill {
-      background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 12px; padding: 6px 10px; font-weight: 800; font-size: 12px;
+      background: rgba(9,14,26,0.82); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px); border-radius: 12px; padding: 6px 11px; font-weight: 800; font-size: 12px;
     }
     .request-bar {
-      position: fixed; top: 100px; left: 50%; transform: translateX(-50%); z-index: 12;
-      background: rgba(120,53,15,0.92); border: 2px solid #fbbf24; border-radius: 14px;
-      padding: 6px 14px; font-size: 13px; font-weight: 800; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
+      position: fixed; top: 98px; left: 50%; transform: translateX(-50%); z-index: 12;
+      background: linear-gradient(135deg, #b45309, #78350f); border: 2px solid #fde047; border-radius: 999px;
+      padding: 6px 16px; font-size: 12.5px; font-weight: 900; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+    }
+    .upgrade-row {
+      position: fixed; bottom: 138px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; gap: 8px;
+    }
+    .mini-btn {
+      border: 1px solid rgba(255,255,255,0.28); color: #fff; font-weight: 900; font-size: 11.5px;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.35);
     }
     .dock {
       position: fixed; bottom: 12px; left: 8px; right: 8px; z-index: 20;
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-width: 680px; margin: 0 auto;
     }
     .stall-btn {
-      background: rgba(15,23,42,0.92); border: 2px solid rgba(255,255,255,0.18); border-radius: 14px;
-      color: #f8fafc; padding: 9px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+      background: rgba(9,14,26,0.9); border: 2px solid rgba(255,255,255,0.2); border-radius: 15px;
+      color: #f8fafc; padding: 9px 11px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+      backdrop-filter: blur(8px);
     }
-    .stall-btn.urgent { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251,191,36,0.45); }
+    .stall-btn.urgent { border-color: #fde047; background: rgba(120,53,15,0.92); box-shadow: 0 0 22px rgba(250,204,21,0.5); }
     .stall-top { display: flex; justify-content: space-between; font-weight: 900; font-size: 13px; }
-    .stall-sub { font-size: 11px; color: #cbd5e1; display: flex; justify-content: space-between; }
+    .stall-sub { font-size: 11px; color: #e2e8f0; display: flex; justify-content: space-between; }
     .stall-btn:active { transform: scale(0.96); }
     .overlay {
       position: fixed; inset: 48px 0 0 0; z-index: 30;
       display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: rgba(11,17,32,0.82); backdrop-filter: blur(6px);
+      background: rgba(9,14,26,0.7); backdrop-filter: blur(8px);
     }
     .panel {
-      background: #1e293b; border: 1px solid rgba(255,255,255,0.2); border-radius: 22px;
-      padding: 24px; max-width: 390px; width: 100%; text-align: center;
+      background: linear-gradient(160deg, #1e293b, #0f172a); border: 1px solid rgba(245,158,11,0.45); border-radius: 24px;
+      padding: 26px; max-width: 400px; width: 100%; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
     }
-    .panel h1 { margin: 0 0 8px; font-size: 25px; }
-    .panel p { margin: 0 0 16px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 0.8px; color: #fde68a; background: rgba(245,158,11,0.22); border: 1px solid rgba(245,158,11,0.45); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    .panel h1 { margin: 0 0 8px; font-size: 25px; font-weight: 900; }
+    .panel p { margin: 0 0 18px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
     .btn-start {
       width: 100%; padding: 14px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;
       font-size: 16px; font-weight: 900; cursor: pointer;
-    }
-    .upgrade-row {
-      position: fixed; bottom: 136px; left: 50%; transform: translateX(-50%); z-index: 20;
-      display: flex; gap: 8px;
-    }
-    .mini-btn {
-      background: #16a34a; border: none; color: #fff; font-weight: 800; font-size: 12px;
-      padding: 7px 12px; border-radius: 999px; cursor: pointer;
     }
     .hidden { display: none !important; }
   </style>
@@ -69,23 +73,24 @@
   </div>
   <div class="request-bar hidden" id="req-bar">Menunggu antrean warga...</div>
   <div class="upgrade-row hidden" id="upg-row">
-    <button class="mini-btn" id="btn-upg" type="button">⬆ Upgrade Kios (Rp 80rb)</button>
-    <button class="mini-btn" id="btn-restock" style="background:#0284c7;" type="button">📦 Kulakan Semua (Rp 40rb)</button>
+    <button class="mini-btn" id="btn-upg" style="background:linear-gradient(135deg,#16a34a,#15803d);" type="button">⬆ Upgrade Kios (Rp 80rb)</button>
+    <button class="mini-btn" id="btn-restock" style="background:linear-gradient(135deg,#0284c7,#0369a1);" type="button">📦 Kulakan Semua (Rp 40rb)</button>
   </div>
   <div class="dock hidden" id="dock"></div>
 
   <div class="overlay" id="overlay">
     <div class="panel">
-      <div style="font-size:48px;margin-bottom:6px;">🏪</div>
+      <span class="tag">EDISI v2 • ALUN-ALUN DESA 3D</span>
       <h1 id="ov-title">Kopdes Simulator 3D</h1>
-      <p id="ov-desc">Kelola 4 unit kios parodi <strong>Kopgab Merah Putih</strong>! Layani warga yang butuh <strong>Sembako</strong>, <strong>Pupuk</strong>, <strong>Simpan Pinjam</strong>, atau <strong>Pick-up</strong>. Jangan biarkan stok habis atau warga kecewa!</p>
-      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#fbbf24;"></div>
+      <p id="ov-desc">Kelola 4 kios atap genteng limasan <strong>Kopgab Merah Putih</strong>! Layani warga yang berjalan ke kios <strong>Sembako</strong>, <strong>Pupuk</strong>, <strong>Simpan Pinjam</strong>, &amp; <strong>Logistik</strong>. Upgrade untuk menambah panel surya &amp; stok!</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#fde047;"></div>
       <button class="btn-start" id="btn-start" type="button">BUKA KOPERASI</button>
     </div>
   </div>
 
   <script src="../../js/mbg-sdk.js"></script>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="../../js/mbg-3d-kit.js"></script>
   <script>
   (function () {
     const SLUG = "kopdes-simulator";
@@ -99,98 +104,270 @@
     const dock = document.getElementById("dock");
     const upgRow = document.getElementById("upg-row");
 
-    if (typeof THREE === "undefined") {
+    if (typeof THREE === "undefined" || typeof MBG3D === "undefined") {
       ovTitle.textContent = "Perlu Koneksi Internet";
-      ovDesc.textContent = "Kopdes Simulator 3D memerlukan Three.js dari CDN. Aktifkan internet lalu muat ulang.";
+      ovDesc.textContent = "Kopdes Simulator 3D memerlukan Three.js dari CDN.";
       btnStart.textContent = "MUAT ULANG";
       btnStart.onclick = () => location.reload();
       return;
     }
 
     const STALLS = [
-      { id: 0, name: "Sembako", emo: "🌾", color: 0xef4444, pos: [-2.8, 0, -1.6], reward: 35, stock: 5, level: 1 },
-      { id: 1, name: "Pupuk", emo: "🌱", color: 0x22c55e, pos: [2.8, 0, -1.6], reward: 40, stock: 5, level: 1 },
-      { id: 2, name: "Simpan Pinjam", emo: "🏦", color: 0x3b82f6, pos: [-2.8, 0, 2.0], reward: 50, stock: 5, level: 1 },
-      { id: 3, name: "Logistik Pick-up", emo: "🚚", color: 0xf59e0b, pos: [2.8, 0, 2.0], reward: 45, stock: 5, level: 1 }
+      { id: 0, name: "Sembako", sub: "BERAS • MINYAK", emo: "🌾", color: "#dc2626", awning: "#dc2626", pos: [-3.5, 0, -2.5], reward: 35, stock: 5, level: 1 },
+      { id: 1, name: "Pupuk", sub: "SUBSIDI TANI", emo: "🌱", color: "#15803d", awning: "#16a34a", pos: [3.5, 0, -2.5], reward: 40, stock: 5, level: 1 },
+      { id: 2, name: "Simpan Pinjam", sub: "TABUNGAN WARGA", emo: "🏦", color: "#1d4ed8", awning: "#2563eb", pos: [-3.5, 0, 2.3], reward: 50, stock: 5, level: 1 },
+      { id: 3, name: "Logistik Pick-up", sub: "DISTRIBUSI DESA", emo: "🚚", color: "#b45309", awning: "#d97706", pos: [3.5, 0, 2.3], reward: 45, stock: 5, level: 1 }
     ];
 
     const canvas = document.getElementById("scene");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight - 48);
-
+    const renderer = MBG3D.setupRenderer(canvas, { exposure: 1.08, shadows: true });
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x142038);
-    scene.fog = new THREE.Fog(0x142038, 12, 28);
+    scene.environment = MBG3D.buildEnvMap(renderer, "village");
+    scene.fog = new THREE.Fog(0xbae6fd, 22, 58);
 
-    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / Math.max(1, window.innerHeight - 48), 0.1, 60);
-    camera.position.set(0, 8.2, 10.6);
-    camera.lookAt(0, 0.5, 0.3);
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(1, window.innerHeight - 48), 0.1, 130);
+    camera.position.set(0, 9.2, 12.6);
+    camera.lookAt(0, 0.4, 0.2);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-    const sun = new THREE.DirectionalLight(0xffe9b5, 0.95);
-    sun.position.set(8, 14, 7);
+    // Bright tropical morning sky dome
+    const sky = MBG3D.createSkyDome({
+      topColor: 0x0284c7,
+      midColor: 0x7dd3fc,
+      bottomColor: 0xfef9c3,
+      sunColor: 0xfffbeb,
+      sunDir: new THREE.Vector3(0.45, 0.52, -0.7),
+      clouds: 0.58,
+      radius: 90
+    });
+    scene.add(sky);
+
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x365314, 0.92));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
+    sun.position.set(12, 20, 10);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
+    sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
     scene.add(sun);
 
-    // Village plaza ground
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(12, 32),
-      new THREE.MeshStandardMaterial({ color: 0x1e3a2f, roughness: 0.95 })
+    // Procedural village PBR textures
+    const grassTex = MBG3D.createGrassTexture(10, 10);
+    const cobble = MBG3D.createCobblestone(5, 5);
+    const tileRoof = MBG3D.createTerracottaRoof(3, 2);
+    const wood = MBG3D.createWoodTexture("#92400e", "#451a03", 2, 1);
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.88 });
+
+    // Lush ground lawn + gentle distant hills
+    const lawn = new THREE.Mesh(
+      new THREE.CircleGeometry(46, 40),
+      new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.94 })
     );
-    ground.rotation.x = -Math.PI / 2;
-    scene.add(ground);
+    lawn.rotation.x = -Math.PI / 2; lawn.receiveShadow = true;
+    scene.add(lawn);
 
-    const roadH = new THREE.Mesh(new THREE.PlaneGeometry(18, 1.5), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-    roadH.rotation.x = -Math.PI / 2;
-    roadH.position.y = 0.01;
-    scene.add(roadH);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(9 + (i % 3) * 3, 16, 10), new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.96 }));
+      hill.scale.set(1.6, 0.35, 1.2);
+      hill.position.set(Math.cos(a) * 24, -1.0, Math.sin(a) * 22);
+      scene.add(hill);
+    }
 
-    // Center Merah Putih monument flag
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-    pole.position.set(0, 1.6, 0);
-    scene.add(pole);
-    const flagR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.3, 0.06), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-    flagR.position.set(0.48, 2.95, 0);
-    scene.add(flagR);
-    const flagW = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.3, 0.06), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-    flagW.position.set(0.48, 2.65, 0);
-    scene.add(flagW);
+    // Cobblestone central alun-alun plaza & circular asphalt loop road
+    const roadRing = new THREE.Mesh(
+      new THREE.RingGeometry(5.6, 7.6, 48),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.86 })
+    );
+    roadRing.rotation.x = -Math.PI / 2; roadRing.position.y = 0.015; roadRing.receiveShadow = true;
+    scene.add(roadRing);
 
+    const plaza = new THREE.Mesh(
+      new THREE.CircleGeometry(5.6, 36),
+      new THREE.MeshStandardMaterial({ map: cobble.map, bumpMap: cobble.bumpMap, bumpScale: 0.03, roughness: 0.82 })
+    );
+    plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.025; plaza.receiveShadow = true;
+    scene.add(plaza);
+
+    // Centerpiece stepped monument pedestal + waving Merah-Putih flag + flowers
+    const ped1 = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.5, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 }));
+    ped1.position.y = 0.12; ped1.receiveShadow = true; scene.add(ped1);
+    const ped2 = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 0.45, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.75 }));
+    ped2.position.y = 0.42; ped2.castShadow = true; scene.add(ped2);
+    // Colorful marigold planter ring
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 0), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf97316 : 0xfacc15, roughness: 0.7 }));
+      fl.position.set(Math.cos(a) * 1.1, 0.3, Math.sin(a) * 1.1);
+      scene.add(fl);
+    }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 3.6, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.85, roughness: 0.2 }));
+    pole.position.y = 2.2; pole.castShadow = true; scene.add(pole);
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2 }));
+    finial.position.y = 4.02; scene.add(finial);
+
+    // Cloth-wave Merah-Putih flag texture
+    const flagC = document.createElement("canvas"); flagC.width = 128; flagC.height = 80;
+    const fctx = flagC.getContext("2d");
+    fctx.fillStyle = "#dc2626"; fctx.fillRect(0, 0, 128, 40);
+    fctx.fillStyle = "#f8fafc"; fctx.fillRect(0, 40, 128, 40);
+    const flagTex = new THREE.CanvasTexture(flagC); flagTex.colorSpace = THREE.SRGBColorSpace;
+    const flagGeo = new THREE.PlaneGeometry(1.3, 0.82, 12, 4);
+    const flagMesh = new THREE.Mesh(flagGeo, new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.65 }));
+    flagMesh.position.set(0.68, 3.55, 0);
+    scene.add(flagMesh);
+
+    // ------------------------------------------------------------------
+    // 4 AUTHENTIC NUSANTARA VILLAGE KIOSKS (Limasan tile roof + veranda + props)
+    // ------------------------------------------------------------------
     const stallMeshes = STALLS.map((s) => {
       const g = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.1, 1.8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-      base.position.y = 0.55;
-      g.add(base);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.85, 4), new THREE.MeshStandardMaterial({ color: s.color }));
-      roof.position.y = 1.5;
-      roof.rotation.y = Math.PI / 4;
-      g.add(roof);
-      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      beacon.position.y = 2.45;
-      beacon.visible = false;
-      g.add(beacon);
+      const shadow = MBG3D.createShadowBlob(1.75, 1.55, 0.48); shadow.position.y = 0.04; g.add(shadow);
+
+      // Raised concrete deck
+      const deck = new THREE.Mesh(MBG3D.beveledBox(2.9, 0.24, 2.5, 0.06, 0.03), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.8 }));
+      deck.position.y = 0.12; deck.receiveShadow = true; deck.castShadow = true; g.add(deck);
+
+      // Warm plastered masonry main building
+      const wall = new THREE.Mesh(MBG3D.beveledBox(2.45, 1.48, 1.78, 0.06, 0.03), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.82 }));
+      wall.position.set(0, 0.96, -0.18); wall.castShadow = true; wall.receiveShadow = true; g.add(wall);
+
+      // Reflective shopfront window & counter desk
+      const win = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.68, 0.06), glassMat);
+      win.position.set(-0.52, 1.08, 0.72); g.add(win);
+      const counter = new THREE.Mesh(MBG3D.beveledBox(1.15, 0.56, 0.42, 0.04, 0.02), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.7 }));
+      counter.position.set(0.55, 0.52, 0.78); counter.castShadow = true; g.add(counter);
+
+      // Wooden veranda corner posts
+      const postMat = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.78 });
+      [-1.18, 1.18].forEach((px) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 1.5, 8), postMat);
+        post.position.set(px, 0.95, 0.96); post.castShadow = true; g.add(post);
+      });
+
+      // Striped Canvas Awning Overhang
+      const awning = new THREE.Mesh(
+        new THREE.BoxGeometry(2.72, 0.08, 0.9),
+        new THREE.MeshStandardMaterial({ map: MBG3D.createStripedAwning(s.awning, "#f8fafc", 8), roughness: 0.68 })
+      );
+      awning.position.set(0, 1.62, 0.86); awning.rotation.x = 0.28; awning.castShadow = true; g.add(awning);
+
+      // Crisp Signboard fascia above awning
+      const signTex = MBG3D.createSignTexture(s.name.toUpperCase(), s.sub, s.color, "#fef08a", "#ffffff", "#ffffff", false);
+      const signBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(2.45, 0.56, 0.1),
+        new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.45 })
+      );
+      signBoard.position.set(0, 2.02, 0.92); g.add(signBoard);
+
+      // Authentic Limasan terracotta clay-tile pitched roof + ridge beam
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.35, 1.05, 4),
+        new THREE.MeshStandardMaterial({ map: tileRoof.map, bumpMap: tileRoof.bumpMap, bumpScale: 0.08, roughness: 0.72 })
+      );
+      roof.position.set(0, 2.32, 0.02); roof.rotation.y = Math.PI / 4; roof.scale.set(1.06, 1, 0.92);
+      roof.castShadow = true; g.add(roof);
+
+      // Unique Kiosk Props!
+      if (s.id === 0) {
+        // Rice sacks stacked outside Sembako
+        for (let k = 0; k < 3; k++) {
+          const sack = new THREE.Mesh(MBG3D.beveledBox(0.38, 0.22, 0.5, 0.08, 0.04), new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.95 }));
+          sack.position.set(-0.95 + (k % 2) * 0.4, 0.34 + Math.floor(k / 2) * 0.2, 0.95);
+          g.add(sack);
+        }
+      } else if (s.id === 1) {
+        // Green fertilizer bags
+        for (let k = 0; k < 3; k++) {
+          const bag = new THREE.Mesh(MBG3D.beveledBox(0.38, 0.22, 0.48, 0.07, 0.03), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6 }));
+          bag.position.set(-0.85 + (k % 2) * 0.4, 0.34 + Math.floor(k / 2) * 0.2, 0.95);
+          g.add(bag);
+        }
+      } else if (s.id === 2) {
+        // Mini ATM / brass kiosk booth + potted fern
+        const atm = new THREE.Mesh(MBG3D.beveledBox(0.46, 1.0, 0.38, 0.04, 0.02), new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.35, metalness: 0.4 }));
+        atm.position.set(-0.95, 0.72, 0.92); g.add(atm);
+        const scr = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.24, 0.04), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        scr.position.set(-0.95, 0.96, 1.11); g.add(scr);
+      } else {
+        // Shipping cardboard boxes on wooden pallet
+        const pal = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.62), postMat);
+        pal.position.set(-0.8, 0.28, 0.98); g.add(pal);
+        const box1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.38, 0.4), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.88 }));
+        box1.position.set(-0.98, 0.52, 0.98); g.add(box1);
+        const box2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.36), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.85 }));
+        box2.position.set(-0.56, 0.49, 0.98); g.add(box2);
+      }
+
+      // Upgrade Solar Panel (appears at Lv.2+)
+      const solar = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.05, 0.65),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1d4ed8, emissiveIntensity: 0.35, metalness: 0.9, roughness: 0.15 })
+      );
+      solar.position.set(0.55, 2.38, 0.55); solar.rotation.x = 0.45; solar.visible = false;
+      g.add(solar);
+
+      // Urgent floating golden beacon
+      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.8, metalness: 0.5 }));
+      beacon.position.y = 3.25; beacon.visible = false; g.add(beacon);
+
+      // Rotate slightly toward plaza center
       g.position.set(s.pos[0], s.pos[1], s.pos[2]);
+      g.rotation.y = s.pos[2] > 0 ? Math.PI : 0;
       scene.add(g);
-      return { group: g, beacon, roof, base };
+      return { group: g, beacon, solar };
     });
 
-    // Little delivery truck circling ring
+    // Lush Tropical Village Trees (organic multi-tier canopy)
+    const trunkMat = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.9 });
+    const leafColors = [0x15803d, 0x16a34a, 0x3f6212];
+    [[-8.8, -5.8], [9.2, -5.2], [-9.4, 5.2], [9.1, 5.4], [0, -9.2], [-6.8, -8.5], [6.8, -8.5]].forEach(([tx, tz], i) => {
+      const tg = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 8), trunkMat);
+      trunk.position.y = 1.1; trunk.castShadow = true; tg.add(trunk);
+      const lm = new THREE.MeshStandardMaterial({ color: leafColors[i % 3], roughness: 0.78 });
+      [[0, 2.6, 0, 1.15], [0.55, 2.25, 0.3, 0.72], [-0.55, 2.35, -0.25, 0.78], [0, 3.3, 0, 0.72]].forEach(([cx, cy, cz, cr]) => {
+        const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(cr, 1), lm);
+        puff.position.set(cx, cy, cz); puff.castShadow = true; tg.add(puff);
+      });
+      tg.position.set(tx, 0, tz);
+      scene.add(tg);
+    });
+
+    // Detailed Pickup Truck circling the village road ring
     const truck = new THREE.Group();
-    const tBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.5), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-    tBody.position.y = 0.35;
-    truck.add(tBody);
-    const tCab = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.55, 0.48), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-    tCab.position.set(0.4, 0.42, 0);
-    truck.add(tCab);
+    const trSh = MBG3D.createShadowBlob(0.75, 1.45, 0.5); trSh.position.y = 0.04; truck.add(trSh);
+    const bed = new THREE.Mesh(MBG3D.beveledBox(0.95, 0.38, 1.35, 0.05, 0.02), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.78 }));
+    bed.position.set(0, 0.52, -0.35); bed.castShadow = true; truck.add(bed);
+    const cargo1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.48), new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.9 }));
+    cargo1.position.set(-0.2, 0.82, -0.45); truck.add(cargo1);
+    const cargo2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.38), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 }));
+    cargo2.position.set(0.22, 0.78, -0.22); truck.add(cargo2);
+    const cab = new THREE.Mesh(MBG3D.beveledBox(0.92, 0.86, 0.82, 0.1, 0.04), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.45, roughness: 0.3 }));
+    cab.position.set(0, 0.74, 0.65); cab.castShadow = true; truck.add(cab);
+    const tWin = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.34, 0.85), glassMat);
+    tWin.position.set(0, 0.88, 0.68); truck.add(tWin);
+    const tWheels = [];
+    [[-0.48, 0.58], [0.48, 0.58], [-0.48, -0.62], [0.48, -0.62]].forEach(([wx, wz]) => {
+      const w = MBG3D.createWheel(0.24, 0.16, 0xe2e8f0, 5);
+      w.position.set(wx, 0.24, wz); truck.add(w); tWheels.push(w);
+    });
     scene.add(truck);
 
-    let running = false;
-    let cash = 100;
-    let mood = 100;
-    let timeLeft = 75;
-    let totalLevel = 1;
-    let activeReq = null;
-    let reqTimer = 0;
+    // Animated Warga (walking citizen) moving toward urgent kiosk
+    const warga = new THREE.Group();
+    const wShirt = new THREE.Mesh(MBG3D.beveledBox(0.42, 0.55, 0.26, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.7 }));
+    wShirt.position.y = 0.76; wShirt.castShadow = true; warga.add(wShirt);
+    const wHead = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf5d0b5, roughness: 0.7 }));
+    wHead.position.y = 1.24; warga.add(wHead);
+    const wPeci = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 }));
+    wPeci.position.y = 1.4; warga.add(wPeci);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.48, 0.15), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    legL.position.set(-0.1, 0.25, 0); warga.add(legL);
+    const legR = legL.clone(); legR.position.x = 0.1; warga.add(legR);
+    scene.add(warga);
+    let wTarget = new THREE.Vector3(0, 0, 2);
+
+    let running = false, cash = 100, mood = 100, timeLeft = 75, totalLevel = 1, activeReq = null, reqTimer = 0;
 
     function updateUI() {
       document.getElementById("ui-cash").textContent = Math.round(cash);
@@ -209,13 +386,18 @@
       dock.querySelectorAll("[data-stall]").forEach((btn) => {
         btn.addEventListener("click", () => serveStall(Number(btn.getAttribute("data-stall"))));
       });
-      stallMeshes.forEach((m, i) => { m.beacon.visible = activeReq === i; });
+      stallMeshes.forEach((m, i) => {
+        m.beacon.visible = activeReq === i;
+        m.solar.visible = STALLS[i].level >= 2;
+      });
     }
 
     function pickRequest() {
       activeReq = Math.floor(Math.random() * STALLS.length);
       reqTimer = 6.5;
-      reqBar.textContent = `Warga antre: ${STALLS[activeReq].emo} ${STALLS[activeReq].name}!`;
+      const st = STALLS[activeReq];
+      wTarget.set(st.pos[0], 0, st.pos[2] + (st.pos[2] > 0 ? -1.8 : 1.8));
+      reqBar.textContent = `Warga antre: ${st.emo} ${st.name}!`;
       updateUI();
     }
 
@@ -228,57 +410,40 @@
         return;
       }
       if (activeReq === id) {
-        const gain = s.reward * s.level;
-        cash += gain;
+        cash += s.reward * s.level;
         s.stock--;
         mood = Math.min(100, mood + 4);
-        stallMeshes[id].group.scale.set(1.12, 1.12, 1.12);
-        MBG.audio.coin();
-        MBG.vibrate(18);
+        stallMeshes[id].group.scale.set(1.1, 1.1, 1.1);
+        MBG.audio.coin(); MBG.vibrate(18);
         pickRequest();
       } else {
-        cash += 5;
-        s.stock--;
-        MBG.audio.click();
-        updateUI();
+        cash += 5; s.stock--; MBG.audio.click(); updateUI();
       }
     }
 
     document.getElementById("btn-restock").addEventListener("click", () => {
       if (!running) return;
       if (cash >= 40) {
-        cash -= 40;
-        STALLS.forEach((s) => { s.stock = Math.min(12, s.stock + 4); });
-        MBG.audio.good();
-        updateUI();
-      } else {
-        MBG.audio.bad();
-      }
+        cash -= 40; STALLS.forEach((s) => { s.stock = Math.min(14, s.stock + 4); });
+        MBG.audio.good(); updateUI();
+      } else MBG.audio.bad();
     });
 
     document.getElementById("btn-upg").addEventListener("click", () => {
       if (!running) return;
       const cost = totalLevel * 80;
       if (cash >= cost) {
-        cash -= cost;
-        totalLevel++;
+        cash -= cost; totalLevel++;
         STALLS.forEach((s) => { s.level++; });
         mood = Math.min(100, mood + 10);
-        MBG.audio.win();
-        updateUI();
-      } else {
-        MBG.audio.bad();
-      }
+        MBG.audio.win(); updateUI();
+      } else MBG.audio.bad();
     });
 
     function startGame() {
-      running = true;
-      cash = 100; mood = 100; timeLeft = 75; totalLevel = 1;
+      running = true; cash = 100; mood = 100; timeLeft = 75; totalLevel = 1;
       STALLS.forEach((s) => { s.stock = 5; s.level = 1; });
-      ov.classList.add("hidden");
-      reqBar.classList.remove("hidden");
-      dock.classList.remove("hidden");
-      upgRow.classList.remove("hidden");
+      ov.classList.add("hidden"); reqBar.classList.remove("hidden"); dock.classList.remove("hidden"); upgRow.classList.remove("hidden");
       pickRequest();
     }
 
@@ -288,13 +453,11 @@
       const best = MBG.saveHighScore(SLUG, finalScore);
       tb.updateBest(best);
       MBG.showAdHook("interstitial");
-      reqBar.classList.add("hidden");
-      dock.classList.add("hidden");
-      upgRow.classList.add("hidden");
+      reqBar.classList.add("hidden"); dock.classList.add("hidden"); upgRow.classList.add("hidden");
       ov.classList.remove("hidden");
       ovTitle.textContent = mood <= 0 ? "Warga Pindah Toko!" : "Rapat Tahunan Selesai!";
       ovDesc.textContent = `Kas akhir Kopgab Merah Putih: Rp ${Math.round(cash)}rb • Kepuasan: ${Math.round(mood)}%.`;
-      ovStats.textContent = `Skor Koperasi: ${finalScore}  •  Best: ${best}`;
+      ovStats.textContent = `Skor: ${finalScore.toLocaleString("id-ID")}  •  Best: ${best.toLocaleString("id-ID")}`;
       btnStart.textContent = "MAIN LAGI";
       if (mood > 0) MBG.audio.win(); else MBG.audio.bad();
     }
@@ -302,19 +465,49 @@
     btnStart.addEventListener("click", startGame);
     window.addEventListener("resize", () => {
       const h = Math.max(1, window.innerHeight - 48);
-      camera.aspect = window.innerWidth / h;
-      camera.updateProjectionMatrix();
+      camera.aspect = window.innerWidth / h; camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, h);
     });
+
+    const flagBaseZ = [];
+    const posAttr = flagGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) flagBaseZ.push(posAttr.getX(i));
 
     let lastT = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
+      sky.material.uniforms.uTime.value = now * 0.001;
 
-      const ang = now * 0.00055;
-      truck.position.set(Math.cos(ang) * 5.6, 0, Math.sin(ang) * 4.4);
-      truck.rotation.y = -ang + Math.PI / 2;
+      // Cloth wave on Merah-Putih flag
+      for (let i = 0; i < posAttr.count; i++) {
+        const u = (flagBaseZ[i] + 0.65) / 1.3;
+        posAttr.setZ(i, Math.sin(u * 5.2 - now * 0.0065) * 0.14 * u);
+      }
+      posAttr.needsUpdate = true;
+
+      // Pickup truck drives smoothly around the ring road
+      const ang = now * 0.00045;
+      truck.position.set(Math.cos(ang) * 6.55, 0, Math.sin(ang) * 6.55);
+      truck.rotation.y = -ang;
+      tWheels.forEach((w) => { w.rotation.x += dt * 7; });
+
+      // Animated warga walking toward active urgent stall
+      const dx = wTarget.x - warga.position.x, dz = wTarget.z - warga.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.15) {
+        warga.position.x += (dx / dist) * Math.min(dist, dt * 3.0);
+        warga.position.z += (dz / dist) * Math.min(dist, dt * 3.0);
+        warga.rotation.y = Math.atan2(dx, dz);
+        const swing = Math.sin(now * 0.015) * 0.45;
+        legL.rotation.x = swing; legR.rotation.x = -swing;
+      } else {
+        legL.rotation.x = 0; legR.rotation.x = 0;
+      }
+
+      // Gentle camera sway on menu screen
+      camera.position.x = Math.sin(now * 0.00025) * (running ? 0.6 : 2.6);
+      camera.lookAt(0, 0.4, 0.2);
 
       stallMeshes.forEach((m, i) => {
         m.group.scale.x += (1 - m.group.scale.x) * dt * 8;
@@ -322,22 +515,19 @@
         m.group.scale.z += (1 - m.group.scale.z) * dt * 8;
         if (m.beacon.visible) {
           m.beacon.rotation.y += dt * 4;
-          m.beacon.position.y = 2.45 + Math.sin(now * 0.008 + i) * 0.2;
+          m.beacon.position.y = 3.25 + Math.sin(now * 0.008 + i) * 0.22;
         }
       });
 
       if (running) {
-        timeLeft -= dt;
-        reqTimer -= dt;
+        timeLeft -= dt; reqTimer -= dt;
         if (reqTimer <= 0) {
-          mood -= 14;
-          MBG.audio.bad();
-          if (mood <= 0) { endGame(); } else { pickRequest(); }
+          mood -= 14; MBG.audio.bad();
+          if (mood <= 0) endGame(); else pickRequest();
         }
         if (timeLeft <= 0 && running) endGame();
         updateUI();
       }
-
       renderer.render(scene, camera);
       requestAnimationFrame(loop);
     }

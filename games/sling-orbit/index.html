@@ -1,249 +1,207 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sling Orbit — Main Browser Gratis</title>
+  <title>Sling Orbit v2 — Main Browser Gratis</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    canvas { position: fixed; inset: 48px 0 0 0; width: 100%; height: calc(100% - 48px); display: block; touch-action: none; }
-    .hud { position: fixed; top: 56px; left: 12px; right: 12px; z-index: 10; display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; pointer-events: none; }
-    .pill { background: rgba(15,23,42,0.8); border: 1px solid rgba(56,189,248,0.35); border-radius: 12px; padding: 6px 12px; }
-    .hint { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 800; color: #7dd3fc; pointer-events: none; opacity: 0.85; }
-    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(2,6,23,0.82); backdrop-filter: blur(6px); }
-    .panel { background: #0f172a; border: 1px solid rgba(56,189,248,0.35); border-radius: 22px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
-    .btn-start { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
+    canvas { display: block; width: 100%; height: calc(100vh - 48px); margin-top: 48px; touch-action: none; }
+    .hud { position: fixed; top: 56px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+    .pill { background: rgba(9,14,26,0.82); border: 1px solid rgba(56,189,248,0.32); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 13px; }
+    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(2,6,23,0.78); backdrop-filter: blur(8px); }
+    .panel { background: linear-gradient(160deg, #0f172a, #020617); border: 1px solid rgba(56,189,248,0.45); border-radius: 24px; padding: 26px; max-width: 380px; width: 100%; text-align: center; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 900; color: #7dd3fc; background: rgba(56,189,248,0.18); border: 1px solid rgba(56,189,248,0.4); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
   <div class="hud">
-    <div class="pill">Score: <span id="ui-score">0</span></div>
-    <div class="pill">Alt: <span id="ui-alt">0</span>m</div>
+    <div class="pill">🪐 Skor: <span id="ui-score">0</span></div>
+    <div class="pill">Tahan layar = Ikat Orbit</div>
   </div>
-  <div class="hint">HOLD to orbit nearest planet • RELEASE to slingshot</div>
-
   <div class="overlay" id="overlay">
     <div class="panel">
-      <div style="font-size:48px;margin-bottom:6px;">🪐</div>
-      <h1 id="ov-title" style="margin:0 0 8px;">Sling Orbit</h1>
-      <p id="ov-desc" style="color:#cbd5e1;font-size:14px;line-height:1.5;margin:0 0 16px;">Hold anywhere (or <strong>SPACE</strong>) to tether to the nearest planet, swing around, and release to launch upward! Grab glowing stars and don't drift off-screen.</p>
-      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#38bdf8;"></div>
-      <button class="btn-start" id="btn-start" type="button">LAUNCH</button>
+      <span class="tag">EDISI v2 • NEBULA &amp; PLANET CINCIN</span>
+      <h1 id="ov-title">Sling Orbit</h1>
+      <p id="ov-desc">Tahan layar untuk mengaitkan <strong>tether plasma</strong> ke planet terdekat, lalu lepas di sudut yang pas agar roket melesat menembus galaksi!</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:900;color:#fde047;"></div>
+      <button class="btn" id="btn-start" type="button">LUNCURKAN ROKET</button>
     </div>
   </div>
-
   <script src="../../js/mbg-sdk.js"></script>
   <script>
   (function () {
     const SLUG = "sling-orbit";
     const tb = MBG.mountTopBar({ title: "Sling Orbit", slug: SLUG });
-    const cv = document.getElementById("c");
-    const ctx = cv.getContext("2d");
-
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
     let W = 0, H = 0;
-    function resize() {
-      W = window.innerWidth;
-      H = Math.max(200, window.innerHeight - 48);
-      cv.width = W; cv.height = H;
-    }
-    resize();
-    window.addEventListener("resize", resize);
+    function resize() { W = c.width = window.innerWidth; H = c.height = Math.max(1, window.innerHeight - 48); }
+    window.addEventListener("resize", resize); resize();
 
-    let running = false, holding = false;
-    let ship, planets, stars, camY, score, startY, anchor, orbitAng, orbitRad, orbitDir, orbitSpeed;
+    const bgStars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, tw: Math.random() * 6.28 }));
+    let running = false, score = 0, camY = 0, hold = false, trail = [], sparks = [];
+    let ship = { x: 0, y: 0, vx: 0, vy: 0, r: 10 }, planets = [], stars = [], attached = null;
 
     function addPlanet(y) {
-      const margin = 90;
-      const x = margin + Math.random() * Math.max(80, W - margin * 2);
-      const r = 20 + Math.random() * 14;
-      const hues = ["#38bdf8", "#a855f7", "#f59e0b", "#10b981", "#ec4899"];
-      const col = hues[Math.floor(Math.random() * hues.length)];
-      planets.push({ x, y, r, col });
-      if (Math.random() < 0.85) {
-        stars.push({ x: x + (Math.random() > 0.5 ? 65 : -65), y: y - 70, got: false });
-      }
+      const palette = [["#38bdf8", "#0369a1"], ["#f472b6", "#9d174d"], ["#a78bfa", "#4c1d95"], ["#34d399", "#065f46"], ["#fbbf24", "#b45309"]];
+      const pal = palette[Math.floor(Math.random() * palette.length)];
+      const x = W * (0.2 + Math.random() * 0.6);
+      planets.push({ x, y, r: 24 + Math.random() * 16, col: pal[0], dark: pal[1], ring: Math.random() > 0.45 });
+      if (Math.random() < 0.78) stars.push({ x: x + (Math.random() - 0.5) * 140, y: y - 92, got: false });
     }
 
     function reset() {
-      planets = []; stars = [];
-      startY = 0; camY = -H * 0.55; score = 0; anchor = null;
-      const firstX = W / 2;
-      planets.push({ x: firstX, y: -140, r: 26, col: "#38bdf8" });
-      for (let y = -340; y > -2600; y -= 195 + Math.random() * 45) addPlanet(y);
-      ship = { x: firstX - 55, y: 40, vx: 65, vy: -290 };
-      document.getElementById("ui-score").textContent = "0";
-      document.getElementById("ui-alt").textContent = "0";
+      planets = []; stars = []; trail = []; sparks = []; score = 0; attached = null; hold = false;
+      ship = { x: W / 2, y: H * 0.7, vx: 80, vy: -275, r: 10 };
+      camY = ship.y - H * 0.65;
+      for (let i = 0; i < 12; i++) addPlanet(H * 0.55 - i * 190);
     }
 
-    function latch() {
-      if (!running) return;
-      holding = true;
-      let best = null, bestD = 230;
-      for (const p of planets) {
-        const d = Math.hypot(p.x - ship.x, p.y - ship.y);
-        if (d < bestD) { bestD = d; best = p; }
+    function burst(x, y, col) {
+      for (let i = 0; i < 12; i++) sparks.push({ x, y, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, life: 0.5, col });
+    }
+
+    function start() { reset(); running = true; document.getElementById("overlay").classList.add("hidden"); MBG.audio.click(); }
+    document.getElementById("btn-start").addEventListener("click", start);
+    c.addEventListener("pointerdown", () => { if (!running) return; hold = true; MBG.audio.click(); });
+    window.addEventListener("pointerup", () => { hold = false; attached = null; });
+    window.addEventListener("keydown", (e) => { if (e.key === " " && running) hold = true; });
+    window.addEventListener("keyup", (e) => { if (e.key === " ") { hold = false; attached = null; } });
+
+    function drawPlanet(p, sy) {
+      ctx.save(); ctx.translate(p.x, sy);
+      // Outer atmospheric glow
+      const atm = ctx.createRadialGradient(0, 0, p.r * 0.85, 0, 0, p.r * 1.9);
+      atm.addColorStop(0, p.col + "55"); atm.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = atm; ctx.beginPath(); ctx.arc(0, 0, p.r * 1.9, 0, Math.PI * 2); ctx.fill();
+      // Saturn ring behind
+      if (p.ring) {
+        ctx.strokeStyle = "rgba(255,255,255,0.42)"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.72, p.r * 0.45, -0.35, 0, Math.PI * 2); ctx.stroke();
       }
-      if (best) {
-        anchor = best;
-        orbitRad = Math.max(best.r + 22, bestD);
-        orbitAng = Math.atan2(ship.y - best.y, ship.x - best.x);
-        const rx = ship.x - best.x, ry = ship.y - best.y;
-        const cross = rx * ship.vy - ry * ship.vx;
-        orbitDir = cross >= 0 ? 1 : -1;
-        const spd = Math.max(240, Math.min(430, Math.hypot(ship.vx, ship.vy)));
-        orbitSpeed = spd / orbitRad;
-        MBG.audio.click();
-      }
+      // Shaded sphere body
+      const sg = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.35, 3, 0, 0, p.r);
+      sg.addColorStop(0, "#ffffff"); sg.addColorStop(0.28, p.col); sg.addColorStop(1, p.dark);
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+      // Subtle anchor core ring
+      ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, p.r * 0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
 
-    function release() {
-      holding = false;
-      if (anchor) {
-        const tang = orbitSpeed * orbitRad * 1.12;
-        ship.vx = -Math.sin(orbitAng) * orbitDir * tang;
-        ship.vy = Math.cos(orbitAng) * orbitDir * tang;
-        anchor = null;
-        MBG.audio.jump();
-      }
+    function drawRocket(x, y, ang) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2);
+      // Exhaust flame
+      const fl = 12 + Math.random() * 8;
+      ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(-4, 10); ctx.lineTo(0, 10 + fl); ctx.lineTo(4, 10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.moveTo(-2, 10); ctx.lineTo(0, 10 + fl * 0.6); ctx.lineTo(2, 10); ctx.closePath(); ctx.fill();
+      // Rocket hull
+      ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(0, -14); ctx.quadraticCurveTo(9, 0, 7, 10); ctx.lineTo(-7, 10); ctx.quadraticCurveTo(-9, 0, 0, -14); ctx.closePath(); ctx.fill();
+      // Fins + cockpit
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.moveTo(-7, 4); ctx.lineTo(-12, 13); ctx.lineTo(-6, 10); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7, 4); ctx.lineTo(12, 13); ctx.lineTo(6, 10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(0, -2, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
-    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); latch(); });
-    window.addEventListener("pointerup", () => { if (holding) release(); });
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !e.repeat) { e.preventDefault(); if (running) latch(); }
-    });
-    window.addEventListener("keyup", (e) => {
-      if (e.code === "Space") { if (holding) release(); }
-    });
-
-    function gameOver() {
-      running = false; anchor = null; holding = false;
-      const finalScore = Math.floor(score);
-      const best = MBG.saveHighScore(SLUG, finalScore);
-      tb.updateBest(best);
-      MBG.audio.crash();
-      MBG.showAdHook("interstitial");
-      document.getElementById("overlay").classList.remove("hidden");
-      document.getElementById("ov-title").textContent = "Lost in Deep Space";
-      document.getElementById("ov-desc").textContent = "Release at the upward tangent to keep climbing!";
-      document.getElementById("ov-stats").textContent = `Score: ${finalScore}  •  Best: ${best}`;
-      document.getElementById("btn-start").textContent = "FLY AGAIN";
-    }
-
-    document.getElementById("btn-start").addEventListener("click", () => {
-      reset(); running = true;
-      document.getElementById("overlay").classList.add("hidden");
-      MBG.audio.click();
-    });
-
-    reset();
     let lastT = performance.now();
     function loop(now) {
-      const dt = Math.min(0.04, (now - lastT) / 1000);
-      lastT = now;
+      const dt = Math.min(0.04, (now - lastT) / 1000); lastT = now;
+
+      // Deep nebula background
+      const nb = ctx.createRadialGradient(W * 0.28, H * 0.3, 40, W * 0.5, H * 0.5, Math.max(W, H));
+      nb.addColorStop(0, "#1e1b4b"); nb.addColorStop(0.45, "#0f172a"); nb.addColorStop(1, "#020617");
+      ctx.fillStyle = nb; ctx.fillRect(0, 0, W, H);
+      bgStars.forEach((s) => {
+        const a = 0.35 + 0.65 * Math.sin(now * 0.002 + s.tw);
+        ctx.fillStyle = `rgba(226,232,240,${a})`;
+        ctx.beginPath(); ctx.arc(s.x * W, ((s.y * H - camY * 0.12) % H + H) % H, s.r, 0, Math.PI * 2); ctx.fill();
+      });
 
       if (running) {
-        if (anchor) {
-          orbitAng += orbitDir * orbitSpeed * dt;
-          ship.x = anchor.x + Math.cos(orbitAng) * orbitRad;
-          ship.y = anchor.y + Math.sin(orbitAng) * orbitRad;
-          ship.vx = -Math.sin(orbitAng) * orbitDir * orbitSpeed * orbitRad;
-          ship.vy = Math.cos(orbitAng) * orbitDir * orbitSpeed * orbitRad;
-        } else {
-          ship.x += ship.vx * dt;
-          ship.y += ship.vy * dt;
+        if (hold) {
+          if (!attached) {
+            let best = null, bd = 260;
+            planets.forEach((p) => { const d = Math.hypot(p.x - ship.x, p.y - ship.y); if (d < bd) { bd = d; best = p; } });
+            attached = best;
+          }
+          if (attached) {
+            const dx = ship.x - attached.x, dy = ship.y - attached.y;
+            const d = Math.max(20, Math.hypot(dx, dy));
+            const nx = dx / d, ny = dy / d;
+            const radial = ship.vx * nx + ship.vy * ny;
+            ship.vx -= radial * nx; ship.vy -= radial * ny;
+            const spd = Math.max(245, Math.hypot(ship.vx, ship.vy));
+            const cur = Math.hypot(ship.vx, ship.vy) || 1;
+            ship.vx = (ship.vx / cur) * spd; ship.vy = (ship.vy / cur) * spd;
+          }
         }
+        ship.x += ship.vx * dt; ship.y += ship.vy * dt;
+        trail.push({ x: ship.x, y: ship.y });
+        if (trail.length > 26) trail.shift();
+        camY += (ship.y - H * 0.6 - camY) * dt * 4.5;
+        score = Math.max(score, Math.floor((H * 0.7 - ship.y) / 14));
 
-        const alt = Math.max(0, Math.floor((startY - ship.y) / 10));
-        if (alt > score) score = alt;
-        camY += ((ship.y - H * 0.56) - camY) * Math.min(1, dt * 6);
-
-        // Recycle/generate planets ahead
-        const highest = planets.reduce((m, p) => Math.min(m, p.y), 0);
-        if (highest > camY - 600) {
-          for (let y = highest - 200; y > camY - 1200; y -= 200 + Math.random() * 45) addPlanet(y);
-        }
-
-        // Stars
+        const topP = planets[planets.length - 1];
+        if (topP && topP.y > camY - 220) addPlanet(topP.y - 190);
         stars.forEach((s) => {
           if (!s.got && Math.hypot(s.x - ship.x, s.y - ship.y) < 28) {
-            s.got = true; score += 25; MBG.audio.coin();
+            s.got = true; score += 25; MBG.audio.coin(); burst(s.x, s.y, "#fde047");
           }
         });
 
-        // Out of bounds
-        if (ship.x < -80 || ship.x > W + 80 || ship.y > camY + H + 120) {
-          gameOver();
+        let dead = ship.x < -50 || ship.x > W + 50 || ship.y > camY + H + 70;
+        planets.forEach((p) => { if (Math.hypot(p.x - ship.x, p.y - ship.y) < p.r + ship.r - 4) dead = true; });
+        if (dead) {
+          running = false;
+          const best = MBG.saveHighScore(SLUG, score); tb.updateBest(best); MBG.showAdHook("interstitial");
+          MBG.audio.crash(); burst(ship.x, ship.y, "#f97316");
+          document.getElementById("overlay").classList.remove("hidden");
+          document.getElementById("ov-title").textContent = "Roket Keluar Jalur!";
+          document.getElementById("ov-stats").textContent = `Skor: ${score} • Best: ${best}`;
+          document.getElementById("btn-start").textContent = "LUNCURKAN LAGI";
         }
-
-        document.getElementById("ui-score").textContent = Math.floor(score);
-        document.getElementById("ui-alt").textContent = alt;
+        document.getElementById("ui-score").textContent = score;
       }
 
-      // Render starfield
-      ctx.fillStyle = "#020617";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      for (let i = 0; i < 40; i++) {
-        const sx = (i * 197) % W;
-        const sy = ((i * 311 - camY * 0.25) % H + H) % H;
-        ctx.fillRect(sx, sy, 2, 2);
+      // Draw ribbon trail
+      for (let i = 1; i < trail.length; i++) {
+        ctx.strokeStyle = `rgba(56,189,248,${i / trail.length * 0.7})`;
+        ctx.lineWidth = (i / trail.length) * 6;
+        ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y - camY); ctx.lineTo(trail[i].x, trail[i].y - camY); ctx.stroke();
       }
-
-      ctx.save();
-      ctx.translate(0, -camY);
-
-      // Tether line
-      if (anchor) {
-        ctx.strokeStyle = "rgba(56,189,248,0.85)";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([6, 6]);
-        ctx.beginPath(); ctx.moveTo(ship.x, ship.y); ctx.lineTo(anchor.x, anchor.y); ctx.stroke();
-        ctx.setLineDash([]);
+      // Plasma tether beam
+      if (attached && running) {
+        ctx.strokeStyle = "rgba(56,189,248,0.45)"; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(ship.x, ship.y - camY); ctx.lineTo(attached.x, attached.y - camY); ctx.stroke();
+        ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(ship.x, ship.y - camY); ctx.lineTo(attached.x, attached.y - camY); ctx.stroke();
       }
-
-      // Planets
-      planets.forEach((p) => {
-        if (p.y < camY - 100 || p.y > camY + H + 100) return;
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 120, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = p.col;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.22)";
-        ctx.beginPath(); ctx.arc(p.x - p.r * 0.28, p.y - p.r * 0.28, p.r * 0.35, 0, Math.PI * 2); ctx.fill();
-      });
-
-      // Stars
+      planets.forEach((p) => { const sy = p.y - camY; if (sy > -100 && sy < H + 100) drawPlanet(p, sy); });
       stars.forEach((s) => {
-        if (s.got || s.y < camY - 60 || s.y > camY + H + 60) return;
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(s.x, s.y, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill();
+        if (s.got) return;
+        const sy = s.y - camY;
+        ctx.save(); ctx.translate(s.x, sy); ctx.rotate(now * 0.004);
+        ctx.fillStyle = "#fde047"; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 12;
+        ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 === 0 ? 11 : 4.5; const a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill();
+        ctx.restore();
       });
-
-      // Ship
-      const ang = Math.atan2(ship.vy, ship.vx);
-      ctx.save();
-      ctx.translate(ship.x, ship.y);
-      ctx.rotate(ang);
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.moveTo(14, 0); ctx.lineTo(-10, -8); ctx.lineTo(-6, 0); ctx.lineTo(-10, 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath(); ctx.arc(2, 0, 3.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      ctx.restore();
+      sparks.forEach((sp, i) => {
+        sp.life -= dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+        ctx.globalAlpha = Math.max(0, sp.life * 2); ctx.fillStyle = sp.col;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y - camY, 3, 0, Math.PI * 2); ctx.fill();
+        if (sp.life <= 0) sparks.splice(i, 1);
+      });
+      ctx.globalAlpha = 1;
+      drawRocket(ship.x, ship.y - camY, Math.atan2(ship.vy, ship.vx));
       requestAnimationFrame(loop);
     }
-    requestAnimationFrame(loop);
+    reset(); requestAnimationFrame(loop);
   })();
   </script>
 </body>

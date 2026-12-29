@@ -3,310 +3,246 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Parkir Gang Sempit — Main Browser Gratis</title>
+  <title>Parkir Gang Sempit v2 — Main Browser Gratis</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
-    .wrap { padding: 54px 10px 10px; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .hud { width: 100%; max-width: 480px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
-    .pill { background: #1e293b; border: 1px solid rgba(255,255,255,0.16); padding: 5px 11px; border-radius: 10px; }
-    canvas { background: #334155; border-radius: 16px; border: 2px solid #475569; max-width: 100%; touch-action: none; }
-    .pad { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .ctrl {
-      height: 58px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.2);
-      background: #1e293b; color: #fff; font-weight: 900; font-size: 18px; cursor: pointer;
-    }
-    .ctrl.gas { background: #16a34a; }
-    .ctrl.rev { background: #d97706; }
-    .ctrl:active { transform: scale(0.94); }
-    .overlay {
-      position: fixed; inset: 48px 0 0 0; z-index: 30;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: rgba(11,17,32,0.82); backdrop-filter: blur(6px);
-    }
-    .panel {
-      background: #1e293b; border: 1px solid rgba(255,255,255,0.2); border-radius: 22px;
-      padding: 24px; max-width: 380px; width: 100%; text-align: center;
-    }
-    .btn-start {
-      width: 100%; padding: 14px; border: none; border-radius: 14px;
-      background: linear-gradient(135deg, #22c55e, #15803d); color: #fff;
-      font-size: 16px; font-weight: 900; cursor: pointer;
-    }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1e293b; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    canvas { display: block; width: 100%; height: calc(100vh - 48px); margin-top: 48px; }
+    .hud { position: fixed; top: 56px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; pointer-events: none; }
+    .pill { background: rgba(9,14,26,0.85); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 13px; }
+    .pad { position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 20; display: flex; justify-content: space-between; align-items: flex-end; max-width: 680px; margin: 0 auto; }
+    .pad-col { display: flex; flex-direction: column; gap: 8px; }
+    .pad-row { display: flex; gap: 8px; }
+    .pbtn { width: 64px; height: 58px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.3); background: rgba(9,14,26,0.78); color: #fff; font-size: 20px; font-weight: 900; backdrop-filter: blur(6px); }
+    .pbtn:active { background: rgba(56,189,248,0.6); transform: scale(0.92); }
+    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(9,14,26,0.76); backdrop-filter: blur(8px); }
+    .panel { background: linear-gradient(160deg, #1e293b, #0f172a); border: 1px solid rgba(56,189,248,0.45); border-radius: 24px; padding: 26px; max-width: 390px; width: 100%; text-align: center; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 0.8px; color: #bae6fd; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.45); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hud">
-      <div class="pill">Level <span id="ui-lvl">1</span>/5</div>
-      <div class="pill">Lecet: <span id="ui-hit">0</span></div>
-      <div class="pill">Skor: <span id="ui-score">0</span></div>
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="pill">Level <span id="ui-lvl">1</span> • Skor <span id="ui-score">0</span></div>
+    <div class="pill">❤️ <span id="ui-hp">3</span> • ⏱ <span id="ui-time">0</span>d</div>
+  </div>
+  <div class="pad hidden" id="pad">
+    <div class="pad-row">
+      <button class="pbtn" data-k="left" type="button">↺</button>
+      <button class="pbtn" data-k="right" type="button">↻</button>
     </div>
-    <canvas id="c" width="420" height="500"></canvas>
-    <div class="pad">
-      <button class="ctrl" id="b-left" type="button">↺</button>
-      <button class="ctrl" id="b-right" type="button">↻</button>
-      <button class="ctrl rev" id="b-rev" type="button">R</button>
-      <button class="ctrl gas" id="b-gas" type="button">GAS</button>
+    <div class="pad-col">
+      <button class="pbtn" data-k="up" type="button" style="background:rgba(22,163,74,0.8);">▲</button>
+      <button class="pbtn" data-k="down" type="button" style="background:rgba(220,38,38,0.78);">▼</button>
     </div>
   </div>
-
   <div class="overlay" id="overlay">
     <div class="panel">
-      <div style="font-size:48px;margin-bottom:6px;">🚗</div>
-      <h1 id="ov-title" style="margin:0 0 8px;">Parkir Gang Sempit</h1>
-      <p id="ov-desc" style="color:#cbd5e1;font-size:14px;line-height:1.5;margin:0 0 16px;">Masukkan mobil ke kotak parkir <strong>HIJAU</strong> tanpa menyenggol gerobak bakso, tiang listrik, atau motor terparkir! Pakai tombol layar atau <strong>WASD / Panah</strong>.</p>
-      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#86efac;"></div>
-      <button class="btn-start" id="btn-start" type="button">MULAI PARKIR</button>
+      <span class="tag">EDISI v2 • ARSITEKTUR GANG JAKARTA</span>
+      <h1 id="ov-title">Parkir Gang Sempit</h1>
+      <p id="ov-desc">Arahkan sedan metalik masuk ke kotak parkir hijau tanpa menyenggol <strong>Gerobak Bakso</strong>, <strong>Angkot Biru</strong>, maupun <strong>Motor Parkir</strong> di gang genteng merah!</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:900;color:#fde047;"></div>
+      <button class="btn" id="btn-start" type="button">MASUK GANG</button>
     </div>
   </div>
-
   <script src="../../js/mbg-sdk.js"></script>
   <script>
   (function () {
     const SLUG = "parkir-gang-sempit";
     const tb = MBG.mountTopBar({ title: "Parkir Gang Sempit", slug: SLUG });
-    const cv = document.getElementById("c");
-    const ctx = cv.getContext("2d");
-
-    function fitCanvas() {
-      const maxH = Math.max(280, window.innerHeight - 190);
-      const maxW = Math.min(460, window.innerWidth - 20);
-      const scale = Math.min(maxW / 420, maxH / 500);
-      cv.style.width = Math.floor(420 * scale) + "px";
-      cv.style.height = Math.floor(500 * scale) + "px";
-    }
-    fitCanvas();
-    window.addEventListener("resize", fitCanvas);
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
+    const VW = 380, VH = 580;
+    function resize() { c.width = window.innerWidth; c.height = Math.max(1, window.innerHeight - 48); }
+    window.addEventListener("resize", resize); resize();
 
     const LEVELS = [
-      {
-        start: { x: 210, y: 430, a: -Math.PI / 2 },
-        goal: { x: 170, y: 40, w: 80, h: 100 },
-        obs: [
-          { x: 0, y: 0, w: 90, h: 500, label: "Rumah" },
-          { x: 330, y: 0, w: 90, h: 500, label: "Pagar" },
-          { x: 90, y: 210, w: 85, h: 48, label: "Gerobak", col: "#b45309" }
-        ]
-      },
-      {
-        start: { x: 110, y: 430, a: -Math.PI / 2 },
-        goal: { x: 265, y: 42, w: 78, h: 95 },
-        obs: [
-          { x: 0, y: 0, w: 50, h: 500, label: "Tembok" },
-          { x: 370, y: 0, w: 50, h: 500, label: "Tembok" },
-          { x: 175, y: 170, w: 70, h: 130, label: "Jemuran", col: "#0284c7" },
-          { x: 260, y: 310, w: 80, h: 46, label: "Motor", col: "#dc2626" }
-        ]
-      },
-      {
-        start: { x: 320, y: 430, a: -Math.PI / 2 },
-        goal: { x: 65, y: 38, w: 78, h: 98 },
-        obs: [
-          { x: 0, y: 0, w: 40, h: 500, label: "Warung" },
-          { x: 380, y: 0, w: 40, h: 500, label: "Pagar" },
-          { x: 40, y: 270, w: 195, h: 44, label: "Bakso", col: "#c2410c" },
-          { x: 185, y: 130, w: 195, h: 44, label: "Angkot", col: "#0369a1" }
-        ]
-      },
-      {
-        start: { x: 210, y: 440, a: -Math.PI / 2 },
-        goal: { x: 172, y: 36, w: 76, h: 94 },
-        obs: [
-          { x: 0, y: 0, w: 65, h: 500, label: "Got" },
-          { x: 355, y: 0, w: 65, h: 500, label: "Got" },
-          { x: 65, y: 310, w: 110, h: 36, label: "Tiang", col: "#64748b" },
-          { x: 245, y: 215, w: 110, h: 36, label: "Motor", col: "#e11d48" },
-          { x: 65, y: 130, w: 96, h: 36, label: "Tenda", col: "#7c3aed" }
-        ]
-      },
-      {
-        start: { x: 92, y: 432, a: -Math.PI / 2 },
-        goal: { x: 280, y: 34, w: 76, h: 94 },
-        obs: [
-          { x: 0, y: 0, w: 34, h: 500, label: "Rumah" },
-          { x: 386, y: 0, w: 34, h: 500, label: "Rumah" },
-          { x: 145, y: 290, w: 241, h: 40, label: "Kondangan", col: "#9333ea" },
-          { x: 34, y: 175, w: 210, h: 40, label: "Truk", col: "#15803d" },
-          { x: 140, y: 34, w: 50, h: 50, label: "Pot", col: "#a16207" }
-        ]
-      }
+      { target: { x: 190, y: 120, w: 66, h: 108 }, obs: [{ x: 76, y: 270, w: 54, h: 86, type: "bakso" }, { x: 266, y: 310, w: 50, h: 78, type: "angkot" }] },
+      { target: { x: 265, y: 118, w: 66, h: 108 }, obs: [{ x: 78, y: 200, w: 64, h: 98, type: "angkot" }, { x: 222, y: 300, w: 52, h: 80, type: "bakso" }, { x: 112, y: 365, w: 46, h: 70, type: "motor" }] },
+      { target: { x: 105, y: 118, w: 66, h: 108 }, obs: [{ x: 206, y: 140, w: 64, h: 96, type: "angkot" }, { x: 64, y: 276, w: 60, h: 78, type: "bakso" }, { x: 238, y: 356, w: 52, h: 76, type: "motor" }, { x: 158, y: 256, w: 44, h: 66, type: "cone" }] }
     ];
 
-    let lvlIdx = 0, running = false, score = 0, hits = 0;
-    let car = { x: 210, y: 430, a: -Math.PI / 2, v: 0, w: 34, h: 56 };
-    const keys = { left: false, right: false, gas: false, rev: false };
-    let hitCooldown = 0;
+    let running = false, lvl = 0, score = 0, hp = 3, elapsed = 0;
+    const car = { x: 190, y: 492, a: -Math.PI / 2, v: 0, w: 42, h: 72, steer: 0 };
+    const keys = { up: false, down: false, left: false, right: false };
 
     function loadLevel(i) {
-      lvlIdx = i;
-      const L = LEVELS[lvlIdx];
-      car = { x: L.start.x, y: L.start.y, a: L.start.a, v: 0, w: 34, h: 56 };
-      document.getElementById("ui-lvl").textContent = lvlIdx + 1;
-      document.getElementById("ui-hit").textContent = hits;
-      document.getElementById("ui-score").textContent = score;
+      lvl = i % LEVELS.length;
+      car.x = 190; car.y = 492; car.a = -Math.PI / 2; car.v = 0; hp = 3;
+      document.getElementById("ui-lvl").textContent = i + 1;
     }
 
-    function bindBtn(id, prop) {
-      const el = document.getElementById(id);
-      el.addEventListener("pointerdown", (e) => { e.preventDefault(); keys[prop] = true; });
-      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
-        el.addEventListener(ev, () => { keys[prop] = false; });
-      });
+    function startGame() {
+      running = true; score = 0; elapsed = 0; loadLevel(0);
+      document.getElementById("overlay").classList.add("hidden");
+      document.getElementById("pad").classList.remove("hidden");
+      MBG.audio.click();
     }
-    bindBtn("b-left", "left");
-    bindBtn("b-right", "right");
-    bindBtn("b-gas", "gas");
-    bindBtn("b-rev", "rev");
+    document.getElementById("btn-start").addEventListener("click", startGame);
 
+    document.querySelectorAll("[data-k]").forEach((b) => {
+      const k = b.getAttribute("data-k");
+      b.addEventListener("pointerdown", (e) => { e.preventDefault(); keys[k] = true; });
+      b.addEventListener("pointerup", () => { keys[k] = false; });
+      b.addEventListener("pointerleave", () => { keys[k] = false; });
+    });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.gas = true;
-      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.rev = true;
+      if (e.key === "ArrowUp" || e.key === "w") keys.up = true;
+      if (e.key === "ArrowDown" || e.key === "s") keys.down = true;
+      if (e.key === "ArrowLeft" || e.key === "a") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
     });
     window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.gas = false;
-      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.rev = false;
+      if (e.key === "ArrowUp" || e.key === "w") keys.up = false;
+      if (e.key === "ArrowDown" || e.key === "s") keys.down = false;
+      if (e.key === "ArrowLeft" || e.key === "a") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d") keys.right = false;
     });
 
-    function rectOverlap(ax, ay, ar, b) {
-      return ax + ar > b.x && ax - ar < b.x + b.w && ay + ar > b.y && ay - ar < b.y + b.h;
-    }
-
-    function update(dt) {
-      if (!running) return;
-      const L = LEVELS[lvlIdx];
-      hitCooldown = Math.max(0, hitCooldown - dt);
-
-      if (keys.gas) car.v += 240 * dt;
-      else if (keys.rev) car.v -= 180 * dt;
-      else car.v *= Math.pow(0.08, dt);
-
-      car.v = Math.max(-110, Math.min(165, car.v));
-      if (Math.abs(car.v) > 8) {
-        const dir = car.v >= 0 ? 1 : -1;
-        if (keys.left) car.a -= 2.4 * dt * dir;
-        if (keys.right) car.a += 2.4 * dt * dir;
-      }
-
-      const nx = Math.max(18, Math.min(402, car.x + Math.cos(car.a) * car.v * dt));
-      const ny = Math.max(20, Math.min(480, car.y + Math.sin(car.a) * car.v * dt));
-
-      let bumped = false;
-      for (const o of L.obs) {
-        if (rectOverlap(nx, ny, 16, o)) {
-          bumped = true;
-          break;
-        }
-      }
-      if (bumped) {
-        car.v = -car.v * 0.4;
-        if (hitCooldown <= 0) {
-          hits++;
-          hitCooldown = 0.45;
-          MBG.audio.bad();
-          MBG.vibrate(40);
-          document.getElementById("ui-hit").textContent = hits;
-        }
+    function drawObstacle(o) {
+      ctx.save(); ctx.translate(o.x, o.y);
+      ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.roundRect(4, 6, o.w, o.h, 8); ctx.fill();
+      if (o.type === "bakso") {
+        // Blue canopy gerobak bakso + stainless soup pot
+        ctx.fillStyle = "#1d4ed8"; ctx.beginPath(); ctx.roundRect(0, 0, o.w, o.h, 6); ctx.fill();
+        ctx.fillStyle = "#60a5fa"; ctx.fillRect(0, 0, o.w, o.h * 0.25);
+        ctx.fillStyle = "#cbd5e1"; ctx.beginPath(); ctx.arc(o.w / 2, o.h * 0.56, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#94a3b8"; ctx.beginPath(); ctx.arc(o.w / 2, o.h * 0.56, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "900 8px system-ui"; ctx.textAlign = "center"; ctx.fillText("BAKSO", o.w / 2, o.h - 6);
+      } else if (o.type === "angkot") {
+        ctx.fillStyle = "#0284c7"; ctx.beginPath(); ctx.roundRect(0, 0, o.w, o.h, 10); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(4, 14, o.w - 8, o.h - 28);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(6, 6, o.w - 12, 12); ctx.fillRect(6, o.h - 18, o.w - 12, 12);
+        ctx.fillStyle = "#0369a1"; ctx.fillRect(10, 22, o.w - 20, o.h - 44);
+      } else if (o.type === "motor") {
+        ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.roundRect(o.w * 0.28, 6, o.w * 0.44, o.h - 12, 8); ctx.fill();
+        ctx.fillStyle = "#18181b"; ctx.fillRect(o.w * 0.14, 14, o.w * 0.72, 5); // handlebars
+        ctx.fillStyle = "#27272a"; ctx.beginPath(); ctx.roundRect(o.w * 0.32, o.h * 0.38, o.w * 0.36, o.h * 0.38, 6); ctx.fill();
       } else {
-        car.x = nx; car.y = ny;
+        ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.arc(o.w / 2, o.h / 2, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(o.w / 2, o.h / 2, 9, 0, Math.PI * 2); ctx.fill();
       }
-
-      const g = L.goal;
-      if (car.x > g.x + 12 && car.x < g.x + g.w - 12 && car.y > g.y + 18 && car.y < g.y + g.h - 18 && Math.abs(car.v) < 75) {
-        const bonus = Math.max(50, 200 - hits * 20);
-        score += bonus;
-        MBG.audio.win();
-        if (lvlIdx + 1 < LEVELS.length) {
-          loadLevel(lvlIdx + 1);
-        } else {
-          running = false;
-          const best = MBG.saveHighScore(SLUG, score);
-          tb.updateBest(best);
-          MBG.showAdHook("interstitial");
-          document.getElementById("overlay").classList.remove("hidden");
-          document.getElementById("ov-title").textContent = "Raja Gang Jakarta!";
-          document.getElementById("ov-desc").textContent = `Semua 5 gang sempit tuntas! Total lecet: ${hits}.`;
-          document.getElementById("ov-stats").textContent = `Skor: ${score}  •  Best: ${best}`;
-          document.getElementById("btn-start").textContent = "ULANG DARI LEVEL 1";
-        }
-      }
-    }
-
-    function draw() {
-      const L = LEVELS[lvlIdx];
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(0, 0, 420, 500);
-
-      // Paving dashes
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
-      ctx.lineWidth = 2;
-      for (let y = 0; y < 500; y += 36) {
-        ctx.beginPath(); ctx.moveTo(210, y); ctx.lineTo(210, y + 18); ctx.stroke();
-      }
-
-      // Goal parking box
-      const g = L.goal;
-      ctx.fillStyle = "rgba(34,197,94,0.25)";
-      ctx.fillRect(g.x, g.y, g.w, g.h);
-      ctx.strokeStyle = "#4ade80";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([8, 6]);
-      ctx.strokeRect(g.x, g.y, g.w, g.h);
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#bbf7d0";
-      ctx.font = "bold 14px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText("P", g.x + g.w / 2, g.y + g.h / 2 + 5);
-
-      // Obstacles
-      L.obs.forEach((o) => {
-        ctx.fillStyle = o.col || "#1e293b";
-        ctx.fillRect(o.x, o.y, o.w, o.h);
-        ctx.strokeStyle = "rgba(255,255,255,0.25)";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(o.x, o.y, o.w, o.h);
-        if (o.w >= 46 && o.h >= 30) {
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "bold 11px system-ui";
-          ctx.fillText(o.label, o.x + o.w / 2, o.y + o.h / 2 + 4);
-        }
-      });
-
-      // Player car
-      ctx.save();
-      ctx.translate(car.x, car.y);
-      ctx.rotate(car.a + Math.PI / 2);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(-16, -26, 32, 52);
-      ctx.fillStyle = "#93c5fd";
-      ctx.fillRect(-12, -16, 24, 14);
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(-12, -26, 7, 4);
-      ctx.fillRect(5, -26, 7, 4);
-      ctx.fillStyle = "#991b1b";
-      ctx.fillRect(-12, 22, 7, 4);
-      ctx.fillRect(5, 22, 7, 4);
       ctx.restore();
     }
 
-    document.getElementById("btn-start").addEventListener("click", () => {
-      score = 0; hits = 0; loadLevel(0); running = true;
-      document.getElementById("overlay").classList.add("hidden");
-      MBG.audio.click();
-    });
+    function drawPlayerCar() {
+      ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.a + Math.PI / 2);
+      // Soft drop shadow
+      ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.roundRect(-car.w / 2 + 4, -car.h / 2 + 6, car.w, car.h, 10); ctx.fill();
+      // Turning front wheels
+      [[-car.w / 2, -car.h * 0.28], [car.w / 2, -car.h * 0.28]].forEach(([wx, wy]) => {
+        ctx.save(); ctx.translate(wx, wy); ctx.rotate(car.steer * 0.4);
+        ctx.fillStyle = "#111827"; ctx.fillRect(-3.5, -8, 7, 16); ctx.restore();
+      });
+      // Sleek sedan body gradient
+      const cg = ctx.createLinearGradient(-car.w / 2, 0, car.w / 2, 0);
+      cg.addColorStop(0, "#b91c1c"); cg.addColorStop(0.5, "#ef4444"); cg.addColorStop(1, "#991b1b");
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(-car.w / 2, -car.h / 2, car.w, car.h, 10); ctx.fill();
+      // Windshield + rear glass + roof
+      ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.roundRect(-car.w * 0.38, -car.h * 0.28, car.w * 0.76, car.h * 0.56, 6); ctx.fill();
+      ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.roundRect(-car.w * 0.32, -car.h * 0.14, car.w * 0.64, car.h * 0.28, 4); ctx.fill();
+      // Headlight beams
+      ctx.fillStyle = "rgba(254,249,195,0.22)";
+      ctx.beginPath(); ctx.moveTo(-12, -car.h / 2); ctx.lineTo(-26, -car.h / 2 - 42); ctx.lineTo(-2, -car.h / 2 - 42); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12, -car.h / 2); ctx.lineTo(2, -car.h / 2 - 42); ctx.lineTo(26, -car.h / 2 - 42); ctx.closePath(); ctx.fill();
+      // Taillights (glow brighter when reversing/braking)
+      ctx.fillStyle = keys.down ? "#ff4444" : "#991b1b";
+      ctx.fillRect(-car.w * 0.38, car.h / 2 - 4, 10, 4); ctx.fillRect(car.w * 0.38 - 10, car.h / 2 - 4, 10, 4);
+      ctx.restore();
+    }
 
-    loadLevel(0);
     let lastT = performance.now();
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastT) / 1000);
-      lastT = now;
-      update(dt);
-      draw();
+      const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, c.width, c.height);
+      const scale = Math.min(c.width / VW, c.height / VH);
+      const ox = (c.width - VW * scale) / 2, oy = (c.height - VH * scale) / 2;
+
+      ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+
+      // Alley asphalt paving slabs + terracotta tiled roofs bordering left/right
+      ctx.fillStyle = "#334155"; ctx.fillRect(0, 0, VW, VH);
+      ctx.strokeStyle = "rgba(15,23,42,0.45)"; ctx.lineWidth = 2;
+      for (let y = 0; y < VH; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VW, y); ctx.stroke(); }
+
+      // Left & Right House Terracotta Roofs
+      [[0, 32], [VW - 32, 32]].forEach(([rx, rw]) => {
+        ctx.fillStyle = "#9a3412"; ctx.fillRect(rx, 0, rw, VH);
+        ctx.fillStyle = "#c2410c";
+        for (let y = 0; y < VH; y += 22) ctx.fillRect(rx + 2, y + 2, rw - 4, 16);
+      });
+
+      // Yellow/black curb stripes
+      for (let y = 0; y < VH; y += 28) {
+        ctx.fillStyle = (Math.floor(y / 28) % 2 === 0) ? "#facc15" : "#18181b";
+        ctx.fillRect(32, y, 8, 28); ctx.fillRect(VW - 40, y, 8, 28);
+      }
+
+      const L = LEVELS[lvl];
+      // Parking target glowing dashed zone
+      ctx.fillStyle = "rgba(34,197,94,0.22)"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 4;
+      ctx.setLineDash([10, 6]); ctx.beginPath(); ctx.roundRect(L.target.x - L.target.w / 2, L.target.y - L.target.h / 2, L.target.w, L.target.h, 8);
+      ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#bbf7d0"; ctx.font = "900 18px system-ui"; ctx.textAlign = "center"; ctx.fillText("P", L.target.x, L.target.y + 6);
+
+      // Obstacles
+      L.obs.forEach(drawObstacle);
+
+      // Gently swaying laundry clothesline overhead!
+      const sway = Math.sin(now * 0.002) * 5;
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(32, 220); ctx.quadraticCurveTo(VW / 2, 232 + sway, VW - 32, 220); ctx.stroke();
+      [[105, "#38bdf8"], [145, "#f472b6"], [240, "#fde047"]].forEach(([lx, lc]) => {
+        ctx.fillStyle = lc; ctx.fillRect(lx, 224 + sway * 0.6, 18, 22);
+      });
+
+      if (running) {
+        elapsed += dt;
+        const accel = (keys.up ? 195 : 0) - (keys.down ? 145 : 0);
+        car.v += accel * dt; car.v *= Math.pow(0.24, dt);
+        car.v = Math.max(-115, Math.min(165, car.v));
+        car.steer = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
+        if (Math.abs(car.v) > 5) car.a += car.steer * 2.55 * (car.v >= 0 ? 1 : -1) * dt;
+        car.x += Math.cos(car.a) * car.v * dt;
+        car.y += Math.sin(car.a) * car.v * dt;
+
+        let bumped = car.x < 58 || car.x > VW - 58 || car.y < 32 || car.y > VH - 32;
+        L.obs.forEach((o) => {
+          if (car.x > o.x - 16 && car.x < o.x + o.w + 16 && car.y > o.y - 16 && car.y < o.y + o.h + 16) bumped = true;
+        });
+        if (bumped) {
+          car.x -= Math.cos(car.a) * car.v * dt * 2.8;
+          car.y -= Math.sin(car.a) * car.v * dt * 2.8;
+          car.x = Math.max(60, Math.min(VW - 60, car.x));
+          car.y = Math.max(36, Math.min(VH - 36, car.y));
+          car.v = -car.v * 0.35; hp--;
+          MBG.audio.bad(); MBG.vibrate(50);
+          if (hp <= 0) {
+            running = false;
+            const best = MBG.saveHighScore(SLUG, score);
+            tb.updateBest(best); MBG.showAdHook("interstitial");
+            document.getElementById("pad").classList.add("hidden");
+            document.getElementById("overlay").classList.remove("hidden");
+            document.getElementById("ov-title").textContent = "Lecet Bemper!";
+            document.getElementById("ov-desc").textContent = "Hati-hati gerobak & motor parkir di gang sempit!";
+            document.getElementById("ov-stats").textContent = `Skor: ${score} • Best: ${best}`;
+            document.getElementById("btn-start").textContent = "ULANGI";
+          }
+        }
+        const dist = Math.hypot(car.x - L.target.x, car.y - L.target.y);
+        if (dist < 26 && Math.abs(car.v) < 28) {
+          score += 100 + hp * 25;
+          const best = MBG.saveHighScore(SLUG, score); tb.updateBest(best);
+          MBG.audio.win(); MBG.vibrate(25);
+          loadLevel(lvl + 1);
+        }
+        document.getElementById("ui-score").textContent = score;
+        document.getElementById("ui-hp").textContent = hp;
+        document.getElementById("ui-time").textContent = Math.floor(elapsed);
+      }
+      drawPlayerCar();
+      ctx.restore();
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);

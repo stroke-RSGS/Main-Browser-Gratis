@@ -3,245 +3,232 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balap Karung 17-an — Main Browser Gratis</title>
+  <title>Balap Karung 17-an v2 — Main Browser Gratis</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
-    .wrap { padding: 56px 12px 18px; height: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    .hud { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
-    .pill { background: #1e293b; border: 1px solid rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 12px; }
-    canvas { width: 100%; flex: 1; min-height: 220px; border-radius: 18px; border: 2px solid #ef4444; background: #1e293b; touch-action: manipulation; }
-    .tap-btn {
-      width: 100%; padding: 18px; border-radius: 18px; border: 2px solid #fca5a5;
-      background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff;
-      font-weight: 900; font-size: 20px; letter-spacing: 0.6px; cursor: pointer;
-    }
-    .tap-btn:active { transform: scale(0.97); }
-    .overlay {
-      position: fixed; inset: 48px 0 0 0; z-index: 30;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: rgba(11,17,32,0.82); backdrop-filter: blur(6px);
-    }
-    .panel {
-      background: #1e293b; border: 1px solid rgba(255,255,255,0.2); border-radius: 22px;
-      padding: 24px; max-width: 390px; width: 100%; text-align: center;
-    }
-    .btn-start {
-      width: 100%; padding: 14px; border: none; border-radius: 14px;
-      background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff;
-      font-size: 16px; font-weight: 900; cursor: pointer;
-    }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #14532d; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    canvas { display: block; width: 100%; height: calc(100vh - 48px); margin-top: 48px; touch-action: manipulation; }
+    .hud { position: fixed; top: 56px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; pointer-events: none; }
+    .pill { background: rgba(9,14,26,0.82); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 13px; }
+    .jump-btn { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20; padding: 14px 38px; border-radius: 999px; border: 3px solid #fef08a; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; font-weight: 900; font-size: 18px; cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,0.45); }
+    .jump-btn:active { transform: translateX(-50%) scale(0.92); }
+    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(9,14,26,0.72); backdrop-filter: blur(8px); }
+    .panel { background: linear-gradient(160deg, #1e293b, #0f172a); border: 1px solid rgba(239,68,68,0.5); border-radius: 24px; padding: 26px; max-width: 390px; width: 100%; text-align: center; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 0.8px; color: #fecaca; background: rgba(239,68,68,0.22); border: 1px solid rgba(239,68,68,0.45); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hud">
-      <div class="pill">Lomba #<span id="ui-round">1</span> • Posisi: <span id="ui-pos">1</span>/4</div>
-      <div class="pill">Skor: <span id="ui-score">0</span></div>
-    </div>
-    <canvas id="c" width="600" height="320"></canvas>
-    <button class="tap-btn" id="btn-hop" type="button">LOMPAT! (TAP / SPACE)</button>
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="pill">Jarak: <span id="ui-dist">0</span>/100m</div>
+    <div class="pill">Posisi: #<span id="ui-pos">1</span> • ⏱ <span id="ui-time">0.0</span>d</div>
   </div>
-
+  <button class="jump-btn hidden" id="btn-jump" type="button">LOMPAT! [SPASI]</button>
   <div class="overlay" id="overlay">
     <div class="panel">
-      <div style="font-size:48px;margin-bottom:6px;">🏁</div>
-      <h1 id="ov-title" style="margin:0 0 8px;">Balap Karung 17-an</h1>
-      <p id="ov-desc" style="color:#cbd5e1;font-size:14px;line-height:1.5;margin:0 0 16px;">Tap layar atau <strong>SPACE</strong> tepat saat jarum berada di zona <strong>HIJAU</strong> untuk lompatan super! Terlalu cepat/telat bikin oleng &amp; nyungsep!</p>
-      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#fbbf24;"></div>
-      <button class="btn-start" id="btn-start" type="button">MULAI LOMBA!</button>
+      <span class="tag">EDISI v2 • LAPANGAN RT 17-AN</span>
+      <h1 id="ov-title">Balap Karung 17-an</h1>
+      <p id="ov-desc">Ketuk <strong>LOMPAT!</strong> tepat saat jarum berada di <strong>zona hijau</strong> meteran irama agar lompatan super jauh! Terlalu meleset bikin nyungsep pusing!</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:900;color:#fde047;"></div>
+      <button class="btn" id="btn-start" type="button">MULAI LOMBA!</button>
     </div>
   </div>
-
   <script src="../../js/mbg-sdk.js"></script>
   <script>
   (function () {
     const SLUG = "balap-karung-17an";
     const tb = MBG.mountTopBar({ title: "Balap Karung 17-an", slug: SLUG });
-    const cv = document.getElementById("c");
-    const ctx = cv.getContext("2d");
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
+    let W = 0, H = 0;
+    function resize() { W = c.width = window.innerWidth; H = c.height = Math.max(1, window.innerHeight - 48); }
+    window.addEventListener("resize", resize); resize();
 
-    const TRACK = 100;
-    let running = false, round = 1, score = 0;
+    let running = false, elapsed = 0, meter = 0, dir = 1, dusts = [], confetti = [];
     let racers = [];
-    let meter = 0, mDir = 1, mSpeed = 1.65;
-    let feedback = "", fbTimer = 0;
-
-    function setupRace() {
+    function initRacers() {
       racers = [
-        { name: "Kamu", pos: 0, bounce: 0, stun: 0, col: "#ef4444", player: true },
-        { name: "Budi", pos: 0, bounce: 0, stun: 0, col: "#3b82f6", speed: 6.4 + round * 0.6 },
-        { name: "Sari", pos: 0, bounce: 0, stun: 0, col: "#10b981", speed: 6.1 + round * 0.7 },
-        { name: "Ujang", pos: 0, bounce: 0, stun: 0, col: "#f59e0b", speed: 5.8 + round * 0.8 }
+        { name: "Pak RT", dist: 0, hop: 0, shirt: "#2563eb", ai: true, t: 0.7 },
+        { name: "Kamu", dist: 0, hop: 0, shirt: "#ef4444", ai: false, stun: 0 },
+        { name: "Mas Bro", dist: 0, hop: 0, shirt: "#16a34a", ai: true, t: 0.9 },
+        { name: "Dek Sari", dist: 0, hop: 0, shirt: "#eab308", ai: true, t: 0.8 }
       ];
-      meter = 0; mDir = 1; mSpeed = 1.6 + (round - 1) * 0.25;
-      feedback = "SIAP!"; fbTimer = 0.8;
-      document.getElementById("ui-round").textContent = round;
-      document.getElementById("ui-score").textContent = score;
+    }
+    initRacers();
+
+    function spawnDust(x, y, n = 6) {
+      for (let i = 0; i < n; i++) dusts.push({ x, y, vx: (Math.random() - 0.5) * 45, vy: -Math.random() * 26, r: 5 + Math.random() * 6, life: 0.48 });
+    }
+    function burstConfetti() {
+      const cols = ["#ef4444", "#f8fafc", "#fde047", "#22c55e", "#38bdf8"];
+      for (let i = 0; i < 65; i++) confetti.push({ x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 90, vy: 110 + Math.random() * 140, c: cols[i % cols.length], life: 2.2 });
     }
 
-    function hop() {
+    function jump() {
       if (!running) return;
-      const p = racers[0];
-      if (p.stun > 0) return;
-      // Sweet spot centered around 0.5
-      const dist = Math.abs(meter - 0.5);
-      if (dist <= 0.1) {
-        p.pos += 9.5; p.bounce = 1; score += 45;
-        feedback = "SUPER LOMPAT! +45";
-        MBG.audio.coin();
-      } else if (dist <= 0.22) {
-        p.pos += 6.0; p.bounce = 0.75; score += 20;
-        feedback = "BAGUS!";
-        MBG.audio.jump();
+      const me = racers[1];
+      if (me.stun > 0) return;
+      const distMid = Math.abs(meter - 0.5);
+      const laneY = H * 0.43 + 1 * (H * 0.11);
+      const mx = W * 0.1 + (me.dist / 100) * (W * 0.8);
+      if (distMid < 0.18) {
+        me.dist = Math.min(100, me.dist + 8.5); me.hop = 1.2;
+        MBG.audio.jump(); spawnDust(mx, laneY + 12, 9);
+      } else if (distMid < 0.34) {
+        me.dist = Math.min(100, me.dist + 4.8); me.hop = 0.8;
+        MBG.audio.click(); spawnDust(mx, laneY + 12, 5);
       } else {
-        p.stun = 0.65; p.pos += 0.5;
-        feedback = "NYUNGSEP! 😅";
-        MBG.audio.bad();
-        MBG.vibrate(40);
+        me.stun = 0.65; MBG.audio.bad(); MBG.vibrate(40);
       }
-      fbTimer = 0.55;
-      document.getElementById("ui-score").textContent = score;
-      checkFinish();
+      if (me.dist >= 100) finish();
     }
 
-    function checkFinish() {
-      const fin = racers.find((r) => r.pos >= TRACK);
-      if (!fin) return;
-      running = false;
-      const ov = document.getElementById("overlay");
-      if (fin.player) {
-        score += 150 * round;
-        const best = MBG.saveHighScore(SLUG, score);
-        tb.updateBest(best);
-        MBG.audio.win();
-        ov.classList.remove("hidden");
-        document.getElementById("ov-title").textContent = `Juara 1 Lomba #${round}!`;
-        document.getElementById("ov-desc").textContent = "Hadiah kerupuk & rekor RT aman di tangan! Lanjut babak lebih cepat?";
-        document.getElementById("ov-stats").textContent = `Skor: ${score}  •  Best: ${best}`;
-        document.getElementById("btn-start").textContent = "LANJUT BABAK " + (round + 1);
-        round++;
-      } else {
-        const best = MBG.saveHighScore(SLUG, score);
-        tb.updateBest(best);
-        MBG.showAdHook("interstitial");
-        MBG.audio.bad();
-        ov.classList.remove("hidden");
-        document.getElementById("ov-title").textContent = `${fin.name} Menang Duluan!`;
-        document.getElementById("ov-desc").textContent = "Ritme lompatan hampir pas. Coba lagi tahun ini pasti juara!";
-        document.getElementById("ov-stats").textContent = `Skor: ${score}  •  Best: ${best}`;
-        document.getElementById("btn-start").textContent = "ULANG LOMBA";
-        round = 1; score = 0;
-      }
+    function finish() {
+      running = false; burstConfetti();
+      const sorted = [...racers].sort((a, b) => b.dist - a.dist);
+      const rank = sorted.findIndex((r) => !r.ai) + 1;
+      const score = Math.max(100, Math.round(1150 - elapsed * 24 + (rank === 1 ? 300 : 0)));
+      const best = MBG.saveHighScore(SLUG, score); tb.updateBest(best); MBG.showAdHook("interstitial");
+      document.getElementById("btn-jump").classList.add("hidden");
+      document.getElementById("overlay").classList.remove("hidden");
+      document.getElementById("ov-title").textContent = rank === 1 ? "Juara 1 Merdeka! 🏆" : `Finis Posisi #${rank}`;
+      document.getElementById("ov-desc").textContent = `Catatan waktu: ${elapsed.toFixed(1)} detik di lapangan RT!`;
+      document.getElementById("ov-stats").textContent = `Skor: ${score} • Best: ${best}`;
+      document.getElementById("btn-start").textContent = "LOMBA LAGI";
+      MBG.audio.win();
     }
 
-    document.getElementById("btn-hop").addEventListener("pointerdown", (e) => { e.preventDefault(); hop(); });
-    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); hop(); });
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" || e.key === "ArrowUp") {
-        e.preventDefault();
-        if (running) hop();
-      }
-    });
     document.getElementById("btn-start").addEventListener("click", () => {
-      setupRace(); running = true;
+      running = true; elapsed = 0; meter = 0; dir = 1; initRacers(); confetti = [];
       document.getElementById("overlay").classList.add("hidden");
+      document.getElementById("btn-jump").classList.remove("hidden");
       MBG.audio.click();
     });
+    document.getElementById("btn-jump").addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
+    window.addEventListener("keydown", (e) => { if (e.key === " " && running) { e.preventDefault(); jump(); } });
 
-    setupRace();
+    function drawRacer(r, x, y, now) {
+      const hopY = Math.sin(r.hop * Math.PI) * 34;
+      const squash = r.hop > 0 ? 1 + r.hop * 0.08 : 1;
+      ctx.save();
+      // Contact shadow
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(x, y + 12, 16 * (1 - hopY / 110), 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(x, y - hopY); ctx.scale(1 / squash, squash);
+      if (r.stun > 0) ctx.rotate(0.45);
+      // Woven burlap sack (crosshatch texture)
+      ctx.fillStyle = "#b48a54"; ctx.strokeStyle = "#78532a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-14, -14, 28, 28, [6, 6, 12, 12]); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(92,64,32,0.45)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(10, -4); ctx.moveTo(-10, 4); ctx.lineTo(10, 4); ctx.stroke();
+      // Torso shirt
+      ctx.fillStyle = r.shirt; ctx.beginPath(); ctx.roundRect(-12, -32, 24, 20, 6); ctx.fill();
+      // Head + red-white headband
+      ctx.fillStyle = "#f5d0b5"; ctx.beginPath(); ctx.arc(0, -42, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(-11, -48, 22, 4);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(-11, -44, 22, 3);
+      // Dizzy orbiting stars on stun
+      if (r.stun > 0) {
+        ctx.fillStyle = "#fde047";
+        for (let i = 0; i < 3; i++) {
+          const a = now * 0.012 + i * 2.1;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * 14, -56 + Math.sin(a) * 5, 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+      ctx.fillStyle = r.ai ? "#e2e8f0" : "#fde047"; ctx.font = "900 11px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(r.name, x, y + 28);
+    }
+
     let lastT = performance.now();
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastT) / 1000);
-      lastT = now;
+      const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+
+      // Sky + crowd silhouettes + red-white triangle bunting
+      const skyG = ctx.createLinearGradient(0, 0, 0, H * 0.34);
+      skyG.addColorStop(0, "#0284c7"); skyG.addColorStop(1, "#bae6fd");
+      ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, H * 0.34);
+      // Crowd silhouettes cheering along wooden fence
+      ctx.fillStyle = "#1e293b";
+      for (let x = 14; x < W; x += 26) {
+        const cheer = Math.sin(now * 0.008 + x) * 4;
+        ctx.beginPath(); ctx.arc(x, H * 0.31 - cheer, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(x - 6, H * 0.31 - cheer, 12, 18);
+      }
+      // Bunting triangles Merah-Putih
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 56); ctx.lineTo(W, 56); ctx.stroke();
+      for (let x = 0; x < W; x += 34) {
+        ctx.fillStyle = Math.floor(x / 34) % 2 === 0 ? "#dc2626" : "#f8fafc";
+        ctx.beginPath(); ctx.moveTo(x, 56); ctx.lineTo(x + 28, 56); ctx.lineTo(x + 14, 84); ctx.closePath(); ctx.fill();
+      }
+
+      // Lush grass track with mowing stripes
+      const trackTop = H * 0.34;
+      for (let x = 0; x < W; x += 48) {
+        ctx.fillStyle = Math.floor(x / 48) % 2 === 0 ? "#166534" : "#15803d";
+        ctx.fillRect(x, trackTop, 48, H - trackTop);
+      }
+      const startX = W * 0.1, finishX = W * 0.9;
+      // Checkered finish tape
+      for (let y = trackTop; y < H * 0.85; y += 18) {
+        ctx.fillStyle = Math.floor(y / 18) % 2 === 0 ? "#fff" : "#111";
+        ctx.fillRect(finishX, y, 12, 18);
+      }
 
       if (running) {
-        meter += mDir * mSpeed * dt;
-        if (meter >= 1) { meter = 1; mDir = -1; }
-        if (meter <= 0) { meter = 0; mDir = 1; }
-        fbTimer = Math.max(0, fbTimer - dt);
-
+        elapsed += dt;
+        meter += dir * dt * 1.48;
+        if (meter >= 1) { meter = 1; dir = -1; }
+        if (meter <= 0) { meter = 0; dir = 1; }
         racers.forEach((r) => {
-          r.bounce = Math.max(0, r.bounce - dt * 3);
-          r.stun = Math.max(0, r.stun - dt);
-          if (!r.player) {
-            const jitter = 0.65 + Math.random() * 0.7;
-            r.pos += r.speed * jitter * dt;
-            if (Math.random() < dt * 2.4) r.bounce = 0.7;
+          r.hop = Math.max(0, r.hop - dt * 2.5);
+          if (r.stun > 0) r.stun = Math.max(0, r.stun - dt);
+          if (r.ai) {
+            r.t -= dt;
+            if (r.t <= 0) {
+              r.dist = Math.min(100, r.dist + 3.6 + Math.random() * 4.5);
+              r.hop = 0.85; r.t = 0.56 + Math.random() * 0.42;
+              if (r.dist >= 100 && running) finish();
+            }
           }
         });
-        const sorted = [...racers].sort((a, b) => b.pos - a.pos);
-        document.getElementById("ui-pos").textContent = sorted.findIndex((x) => x.player) + 1;
-        checkFinish();
+        const sorted = [...racers].sort((a, b) => b.dist - a.dist);
+        document.getElementById("ui-dist").textContent = Math.floor(racers[1].dist);
+        document.getElementById("ui-pos").textContent = sorted.findIndex((r) => !r.ai) + 1;
+        document.getElementById("ui-time").textContent = elapsed.toFixed(1);
       }
 
-      // Draw sky + Merah Putih pennants
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(0, 0, 600, 320);
-      for (let i = 0; i < 15; i++) {
-        ctx.fillStyle = i % 2 === 0 ? "#ef4444" : "#f8fafc";
-        ctx.beginPath();
-        ctx.moveTo(i * 40, 0);
-        ctx.lineTo(i * 40 + 40, 0);
-        ctx.lineTo(i * 40 + 20, 26);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Track lanes
       racers.forEach((r, i) => {
-        const y = 62 + i * 48;
-        ctx.fillStyle = i % 2 === 0 ? "#3f6212" : "#365314";
-        ctx.fillRect(20, y - 16, 560, 42);
-        // Finish checkerboard
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(546, y - 16, 12, 42);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(546, y - 16, 6, 21);
-        ctx.fillRect(552, y + 5, 6, 21);
-
-        const x = 44 + Math.min(1, r.pos / TRACK) * 498;
-        const hopY = Math.sin(r.bounce * Math.PI) * 16;
-        // Karung body
-        ctx.fillStyle = "#b45309";
-        ctx.fillRect(x - 10, y - 4 - hopY, 20, 24);
-        // Shirt & head
-        ctx.fillStyle = r.col;
-        ctx.fillRect(x - 9, y - 14 - hopY, 18, 12);
-        ctx.fillStyle = "#fed7aa";
-        ctx.beginPath(); ctx.arc(x, y - 20 - hopY, 8, 0, Math.PI * 2); ctx.fill();
-        if (r.stun > 0) {
-          ctx.fillStyle = "#fde047";
-          ctx.font = "bold 12px system-ui";
-          ctx.fillText("★", x - 4, y - 32 - hopY);
-        }
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 11px system-ui";
-        ctx.fillText(r.name, 26, y + 8);
+        const ly = H * 0.44 + i * (H * 0.11);
+        ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, ly + 22); ctx.lineTo(W, ly + 22); ctx.stroke();
+        drawRacer(r, startX + (r.dist / 100) * (finishX - startX), ly, now);
       });
 
-      // Rhythm bar
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(80, 262, 440, 26);
-      // Yellow zone (0.28..0.72)
-      ctx.fillStyle = "#eab308";
-      ctx.fillRect(80 + 440 * 0.28, 262, 440 * 0.44, 26);
-      // Green sweet spot (0.40..0.60)
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(80 + 440 * 0.4, 262, 440 * 0.2, 26);
-      // Needle
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(80 + 440 * meter - 4, 256, 8, 38);
-
-      if (fbTimer > 0 && feedback) {
-        ctx.fillStyle = "#fde047";
-        ctx.font = "900 20px system-ui";
-        ctx.textAlign = "center";
-        ctx.fillText(feedback, 300, 312);
-        ctx.textAlign = "left";
+      // Dust clouds & victory confetti
+      for (let i = dusts.length - 1; i >= 0; i--) {
+        const d = dusts[i]; d.life -= dt; d.x += d.vx * dt; d.y += d.vy * dt;
+        ctx.globalAlpha = Math.max(0, d.life * 1.5); ctx.fillStyle = "#d6d3d1";
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+        if (d.life <= 0) dusts.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const cf = confetti[i]; cf.life -= dt; cf.x += cf.vx * dt; cf.y += cf.vy * dt;
+        ctx.fillStyle = cf.c; ctx.fillRect(cf.x, cf.y, 7, 7);
+        if (cf.life <= 0) confetti.splice(i, 1);
       }
 
+      // Crisp Rhythm Timing Bar
+      if (running) {
+        const bw = Math.min(340, W * 0.78), bh = 22, bx = (W - bw) / 2, by = H - 102;
+        ctx.fillStyle = "rgba(9,14,26,0.9)"; ctx.beginPath(); ctx.roundRect(bx - 5, by - 5, bw + 10, bh + 10, 14); ctx.fill();
+        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill();
+        ctx.fillStyle = "#facc15"; ctx.fillRect(bx + bw * 0.16, by, bw * 0.68, bh);
+        ctx.fillStyle = "#22c55e"; ctx.fillRect(bx + bw * 0.32, by, bw * 0.36, bh);
+        const px = bx + meter * bw;
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 4, by - 7, 8, bh + 14);
+      }
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);

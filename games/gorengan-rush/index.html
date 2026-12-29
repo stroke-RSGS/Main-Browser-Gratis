@@ -3,81 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gorengan Rush — Main Browser Gratis</title>
+  <title>Gorengan Rush v2 — Main Browser Gratis</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #1c1917; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
-    .app { padding: 56px 10px 14px; height: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    .hud { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; }
-    .pill { background: #292524; border: 1px solid rgba(255,255,255,0.14); padding: 6px 12px; border-radius: 12px; }
-    .orders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .order-card {
-      background: #292524; border: 2px solid #57534e; border-radius: 14px; padding: 8px; text-align: center;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .order-card.ready-match { border-color: #22c55e; }
-    .order-emoji { font-size: 28px; }
-    .order-name { font-weight: 800; font-size: 12px; }
-    .bar-bg { height: 6px; background: #44403c; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; background: #22c55e; transition: width 0.08s linear; }
-    .wajan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; flex: 1; min-height: 0; }
-    .pan {
-      background: radial-gradient(circle at center, #78350f 0%, #451a03 55%, #1f2937 62%, #111827 100%);
-      border: 3px solid #57534e; border-radius: 22px; padding: 12px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      cursor: pointer; position: relative;
-    }
-    .pan.gold { border-color: #facc15; box-shadow: 0 0 18px rgba(250,204,21,0.5); }
-    .pan.burnt { border-color: #ef4444; background: radial-gradient(circle, #1c1917 0%, #292524 65%, #111827 100%); }
-    .pan-item { font-size: 40px; }
-    .pan-state { font-size: 12px; font-weight: 900; }
-    .pan-bar { width: 85%; height: 9px; background: rgba(0,0,0,0.5); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
-    .pan-fill { height: 100%; width: 0%; background: #fde68a; }
-    .raw-tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .raw-btn {
-      background: #44403c; border: 2px solid #78716c; border-radius: 14px; color: #fff;
-      padding: 10px 4px; font-weight: 800; font-size: 12px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-    }
-    .raw-btn.selected { border-color: #fbbf24; background: #78350f; }
-    .raw-btn span.e { font-size: 24px; }
-    .overlay {
-      position: fixed; inset: 48px 0 0 0; z-index: 30;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: rgba(12,10,9,0.85); backdrop-filter: blur(6px);
-    }
-    .panel {
-      background: #292524; border: 1px solid rgba(255,255,255,0.18); border-radius: 22px;
-      padding: 24px; max-width: 390px; width: 100%; text-align: center;
-    }
-    .btn-start {
-      width: 100%; padding: 14px; border: none; border-radius: 14px;
-      background: linear-gradient(135deg, #eab308, #ca8a04); color: #1c1917;
-      font-size: 16px; font-weight: 900; cursor: pointer;
-    }
-    .status-msg { text-align: center; font-size: 12px; color: #fde68a; font-weight: 800; min-height: 16px; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1e1209; color: #fef3c7; font-family: system-ui, -apple-system, sans-serif; }
+    canvas { display: block; width: 100%; height: calc(100vh - 48px); margin-top: 48px; touch-action: manipulation; }
+    .hud { position: fixed; top: 56px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; pointer-events: none; }
+    .pill { background: rgba(24,14,7,0.86); border: 1px solid rgba(251,191,36,0.35); border-radius: 12px; padding: 6px 12px; font-weight: 900; font-size: 13px; }
+    .hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(24,14,7,0.82); border: 1px solid rgba(251,191,36,0.28); padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 800; pointer-events: none; white-space: nowrap; }
+    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20,12,5,0.78); backdrop-filter: blur(8px); }
+    .panel { background: linear-gradient(160deg, #3b200d, #1c0f06); border: 1px solid rgba(245,158,11,0.5); border-radius: 24px; padding: 26px; max-width: 390px; width: 100%; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+    .tag { display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 0.8px; color: #fde68a; background: rgba(245,158,11,0.22); border: 1px solid rgba(251,191,36,0.45); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    .panel h1 { margin: 0 0 8px; font-size: 26px; }
+    .panel p { margin: 0 0 18px; color: #fed7aa; font-size: 14px; line-height: 1.5; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="hud">
-      <div class="pill">Skor: <span id="ui-score">0</span> • x<span id="ui-combo">1</span></div>
-      <div class="pill">⏱ <span id="ui-time">60</span>d • ❤️ <span id="ui-life">3</span></div>
-    </div>
-    <div class="orders" id="orders"></div>
-    <div class="status-msg" id="msg">Pilih adonan di bawah, lalu tap wajan kosong!</div>
-    <div class="wajan-grid" id="wajan"></div>
-    <div class="raw-tray" id="raw-tray"></div>
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="pill">💰 Rp <span id="ui-score">0</span> • <span style="color:#fbbf24;">x<span id="ui-combo">1</span></span></div>
+    <div class="pill">⏱ <span id="ui-time">60</span>d • ❤️ <span id="ui-life">3</span></div>
   </div>
+  <div class="hint">Ketuk slot kosong untuk goreng • Angkat saat KEEMASAN (hijau)!</div>
 
   <div class="overlay" id="overlay">
     <div class="panel">
-      <div style="font-size:50px;margin-bottom:6px;">🍤</div>
-      <h1 id="ov-title" style="margin:0 0 8px;">Gorengan Rush</h1>
-      <p id="ov-desc" style="color:#d6d3d1;font-size:14px;line-height:1.5;margin:0 0 16px;">1) Pilih adonan di bawah.<br/>2) Tap wajan untuk menggoreng.<br/>3) Begitu warna <strong>EMAS CRISPY</strong>, tap wajan untuk langsung menyajikan ke pelanggan! Jangan sampai gosong!</p>
-      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#fbbf24;"></div>
-      <button class="btn-start" id="btn-start" type="button">NYALAKAN KOMPOR!</button>
+      <span class="tag">EDISI v2 • ILUSTRASI GEROBAK</span>
+      <h1 id="ov-title">Gorengan Rush</h1>
+      <p id="ov-desc">Wajan besi panas menggelegak! Goreng <strong>Tahu Isi</strong>, <strong>Tempe Mendoan</strong>, <strong>Pisang Goreng</strong>, &amp; <strong>Bakwan Sayur</strong>, lalu angkat tepat saat berwarna keemasan renyah!</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:900;color:#fde047;"></div>
+      <button class="btn" id="btn-start" type="button">NYALAKAN KOMPOR</button>
     </div>
   </div>
 
@@ -86,180 +43,273 @@
   (function () {
     const SLUG = "gorengan-rush";
     const tb = MBG.mountTopBar({ title: "Gorengan Rush", slug: SLUG });
-    const MENU = [
-      { id: 0, name: "Tahu", emo: "🟨", cookTime: 3.4 },
-      { id: 1, name: "Tempe", emo: "🟫", cookTime: 3.8 },
-      { id: 2, name: "Pisang", emo: "🍌", cookTime: 4.1 },
-      { id: 3, name: "Bakwan", emo: "🥬", cookTime: 3.6 }
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
+    let W = 0, H = 0;
+    function resize() { W = c.width = window.innerWidth; H = c.height = Math.max(1, window.innerHeight - 48); }
+    window.addEventListener("resize", resize); resize();
+
+    const KINDS = [
+      { id: "tahu", name: "Tahu Isi", cookTime: 3.1 },
+      { id: "tempe", name: "Tempe", cookTime: 2.6 },
+      { id: "pisang", name: "Pisang", cookTime: 3.5 },
+      { id: "bakwan", name: "Bakwan", cookTime: 3.0 }
     ];
 
-    let running = false, score = 0, combo = 1, lives = 3, timeLeft = 60;
-    let selectedRaw = 0;
-    let pans = [null, null, null, null]; // { menuId, prog: 0..1.6 }
-    let orders = []; // { menuId, patience, maxPatience }
-    let spawnOrdTimer = 0;
+    let running = false, score = 0, combo = 1, lives = 3, timeLeft = 60, slots = [], bubbles = [], particles = [], floats = [];
+    function resetSlots() {
+      slots = [0,1,2,3].map(() => ({ state: "empty", kind: null, t: 0, max: 3.0, wobble: 0 }));
+    }
+    resetSlots();
 
-    const ordersEl = document.getElementById("orders");
-    const wajanEl = document.getElementById("wajan");
-    const rawEl = document.getElementById("raw-tray");
-    const msgEl = document.getElementById("msg");
-    const ov = document.getElementById("overlay");
+    for (let i = 0; i < 34; i++) {
+      bubbles.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 5.5, s: 0.25 + Math.random() * 0.5, ph: Math.random() * 6.28 });
+    }
 
-    function renderRaw() {
-      rawEl.innerHTML = MENU.map((m) => `
-        <button class="raw-btn ${selectedRaw === m.id ? 'selected' : ''}" data-raw="${m.id}" type="button">
-          <span class="e">${m.emo}</span><span>${m.name}</span>
-        </button>`).join("");
-      rawEl.querySelectorAll("[data-raw]").forEach((b) => {
-        b.addEventListener("click", () => {
-          selectedRaw = Number(b.getAttribute("data-raw"));
-          MBG.audio.click();
-          renderRaw();
-        });
+    function getPanLayout() {
+      const cx = W / 2, cy = H * 0.54;
+      const panR = Math.min(W * 0.44, H * 0.34, 240);
+      const offs = [
+        [-panR * 0.42, -panR * 0.34],
+        [panR * 0.42, -panR * 0.34],
+        [-panR * 0.42, panR * 0.34],
+        [panR * 0.42, panR * 0.34]
+      ];
+      return { cx, cy, panR, slotPos: offs.map(([ox, oy]) => ({ x: cx + ox, y: cy + oy, r: panR * 0.33 })) };
+    }
+
+    function spawnFloat(x, y, txt, col) { floats.push({ x, y, txt, col, life: 0.95 }); }
+    function spawnSteam(x, y, col, n = 10) {
+      for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 65, vy: -30 - Math.random() * 75, r: 4 + Math.random() * 7, col, life: 0.7 + Math.random() * 0.4 });
+    }
+
+    function tapSlot(idx) {
+      if (!running) return;
+      const s = slots[idx];
+      const lay = getPanLayout();
+      const pos = lay.slotPos[idx];
+      if (s.state === "empty") {
+        const k = KINDS[Math.floor(Math.random() * KINDS.length)];
+        s.state = "frying"; s.kind = k; s.t = 0; s.max = k.cookTime; s.wobble = 1;
+        MBG.audio.sizzle();
+        spawnSteam(pos.x, pos.y, "rgba(255,248,220,0.65)", 8);
+      } else if (s.state === "frying") {
+        const p = s.t / s.max;
+        if (p >= 0.72 && p <= 1.24) {
+          const pts = 25 * combo;
+          score += pts; combo = Math.min(8, combo + 1);
+          spawnFloat(pos.x, pos.y - 24, `KRISP! +Rp${pts}`, "#86efac");
+          spawnSteam(pos.x, pos.y, "#fde047", 12);
+          MBG.audio.coin(); MBG.vibrate(15);
+        } else if (p < 0.72) {
+          combo = 1;
+          spawnFloat(pos.x, pos.y - 24, "MENTAH!", "#fbbf24");
+          MBG.audio.bad();
+        } else {
+          combo = 1; lives--;
+          spawnFloat(pos.x, pos.y - 24, "GOSONG!", "#fca5a5");
+          spawnSteam(pos.x, pos.y, "#3f3f46", 12);
+          MBG.audio.bad(); MBG.vibrate(45);
+        }
+        s.state = "empty"; s.kind = null; s.t = 0;
+        if (lives <= 0) endGame("life");
+      }
+      updateHUD();
+    }
+
+    c.addEventListener("pointerdown", (e) => {
+      if (!running) return;
+      const rect = c.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const lay = getPanLayout();
+      lay.slotPos.forEach((p, i) => {
+        if (Math.hypot(mx - p.x, my - p.y) < p.r + 16) tapSlot(i);
       });
+    });
+
+    function drawGorengan(x, y, r, kindId, progress, timeNow) {
+      ctx.save(); ctx.translate(x, y);
+      const bob = Math.sin(timeNow * 8 + x) * 2.2;
+      ctx.translate(0, bob);
+      // Crispy color progression: raw cream -> golden amber -> deep crispy brown -> burnt charcoal
+      let cTop = "#fef3c7", cBot = "#eab308", crust = "#ca8a04";
+      if (progress >= 0.45 && progress < 0.72) { cTop = "#fde68a"; cBot = "#f59e0b"; crust = "#b45309"; }
+      else if (progress >= 0.72 && progress <= 1.24) { cTop = "#fbbf24"; cBot = "#d97706"; crust = "#92400e"; }
+      else if (progress > 1.24) { cTop = "#44403c"; cBot = "#1c1917"; crust = "#0c0a09"; }
+
+      ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+      const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r);
+      grad.addColorStop(0, cTop); grad.addColorStop(1, cBot);
+      ctx.fillStyle = grad; ctx.strokeStyle = crust; ctx.lineWidth = 3;
+
+      if (kindId === "tahu") {
+        ctx.beginPath(); ctx.roundRect(-r * 0.62, -r * 0.56, r * 1.24, r * 1.12, 12); ctx.fill(); ctx.stroke();
+        // Slit showing stuffed sprouts/carrot
+        ctx.strokeStyle = progress > 1.24 ? "#18181b" : "#f97316"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-r * 0.35, -r * 0.12); ctx.lineTo(r * 0.35, r * 0.12); ctx.stroke();
+      } else if (kindId === "tempe") {
+        ctx.beginPath(); ctx.roundRect(-r * 0.72, -r * 0.48, r * 1.44, r * 0.96, 10); ctx.fill(); ctx.stroke();
+        // Scallion green specks & crispy bumps
+        ctx.fillStyle = progress > 1.24 ? "#27272a" : "#15803d";
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.ellipse(((i % 3) - 1) * r * 0.34, (Math.floor(i / 3) - 0.5) * r * 0.34, 5, 2.5, 0.5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (kindId === "pisang") {
+        // Fan-shaped pisang goreng kipas!
+        ctx.beginPath();
+        ctx.moveTo(0, r * 0.62);
+        ctx.quadraticCurveTo(-r * 0.85, 0, -r * 0.65, -r * 0.52);
+        ctx.quadraticCurveTo(-r * 0.2, -r * 0.75, 0, -r * 0.42);
+        ctx.quadraticCurveTo(r * 0.2, -r * 0.75, r * 0.65, -r * 0.52);
+        ctx.quadraticCurveTo(r * 0.85, 0, 0, r * 0.62);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        // Jagged crispy bakwan fritter with shredded orange carrot + green cabbage
+        ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const rad = r * (0.62 + (i % 2) * 0.14);
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = progress > 1.24 ? "#27272a" : "#ea580c";
+        for (let i = 0; i < 5; i++) { ctx.fillRect(-r * 0.3 + i * 10, (i % 2 ? -8 : 6), 8, 3); }
+        ctx.fillStyle = progress > 1.24 ? "#27272a" : "#16a34a";
+        for (let i = 0; i < 4; i++) { ctx.fillRect(-r * 0.28 + i * 13, (i % 2 ? 12 : -14), 7, 3); }
+      }
+      ctx.restore();
     }
 
-    function addOrder() {
-      if (orders.length >= 3) return;
-      const m = Math.floor(Math.random() * MENU.length);
-      orders.push({ menuId: m, patience: 14, maxPatience: 14 });
-    }
-
-    function renderAll() {
-      document.getElementById("ui-score").textContent = score;
+    function updateHUD() {
+      document.getElementById("ui-score").textContent = score.toLocaleString("id-ID");
       document.getElementById("ui-combo").textContent = combo;
       document.getElementById("ui-time").textContent = Math.max(0, Math.ceil(timeLeft));
       document.getElementById("ui-life").textContent = lives;
-
-      ordersEl.innerHTML = [0, 1, 2].map((i) => {
-        const o = orders[i];
-        if (!o) return `<div class="order-card" style="opacity:0.35;"><div class="order-emoji">⏳</div><div class="order-name">Kosong</div></div>`;
-        const m = MENU[o.menuId];
-        const pct = Math.max(0, (o.patience / o.maxPatience) * 100);
-        const col = pct > 50 ? "#22c55e" : pct > 25 ? "#eab308" : "#ef4444";
-        return `<div class="order-card">
-          <div class="order-emoji">${m.emo}</div>
-          <div class="order-name">${m.name}</div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
-        </div>`;
-      }).join("");
-
-      wajanEl.innerHTML = pans.map((p, idx) => {
-        if (!p) {
-          return `<div class="pan" data-pan="${idx}">
-            <div class="pan-item" style="opacity:0.35;">🍳</div>
-            <div class="pan-state" style="color:#a8a29e;">Tap Goreng ${MENU[selectedRaw].name}</div>
-          </div>`;
-        }
-        const m = MENU[p.menuId];
-        const cls = p.prog >= 1.0 ? "burnt" : p.prog >= 0.62 ? "gold" : "";
-        const label = p.prog >= 1.0 ? "🔥 GOSONG! Buang" : p.prog >= 0.62 ? "✨ CRISPY! Angkat!" : "Menggoreng...";
-        const col = p.prog >= 1.0 ? "#ef4444" : p.prog >= 0.62 ? "#facc15" : "#fde68a";
-        const pct = Math.min(100, Math.round(p.prog * 100));
-        return `<div class="pan ${cls}" data-pan="${idx}">
-          <div class="pan-item">${p.prog >= 1.0 ? "⬛" : m.emo}</div>
-          <div class="pan-state" style="color:${col};">${m.name}: ${label}</div>
-          <div class="pan-bar"><div class="pan-fill" style="width:${pct}%;background:${col};"></div></div>
-        </div>`;
-      }).join("");
-
-      wajanEl.querySelectorAll("[data-pan]").forEach((el) => {
-        el.addEventListener("click", () => tapPan(Number(el.getAttribute("data-pan"))));
-      });
-    }
-
-    function tapPan(idx) {
-      if (!running) return;
-      const p = pans[idx];
-      if (!p) {
-        pans[idx] = { menuId: selectedRaw, prog: 0 };
-        MBG.audio.click();
-        msgEl.textContent = `${MENU[selectedRaw].name} masuk wajan #${idx + 1}!`;
-      } else if (p.prog >= 1.0) {
-        pans[idx] = null;
-        lives--;
-        combo = 1;
-        MBG.audio.bad();
-        MBG.vibrate(45);
-        msgEl.textContent = "Gosong dibuang! -1 nyawa.";
-        if (lives <= 0) endGame("life");
-      } else if (p.prog >= 0.62) {
-        const ordIdx = orders.findIndex((o) => o.menuId === p.menuId);
-        if (ordIdx !== -1) {
-          const bonus = 40 * combo;
-          score += bonus;
-          combo = Math.min(6, combo + 1);
-          orders.splice(ordIdx, 1);
-          pans[idx] = null;
-          MBG.audio.coin();
-          MBG.vibrate(15);
-          msgEl.textContent = `Mantap! Pesanan beres +${bonus}`;
-        } else {
-          score += 10;
-          pans[idx] = null;
-          MBG.audio.click();
-          msgEl.textContent = "Disimpan ke etalase (+10).";
-        }
-      } else {
-        MBG.audio.tone(240, 0.08, "triangle", 0.08);
-        msgEl.textContent = "Belum mateng! Tunggu bar warna emas.";
-      }
-      renderAll();
     }
 
     function startGame() {
-      running = true; score = 0; combo = 1; lives = 3; timeLeft = 60;
-      pans = [null, null, null, null]; orders = [];
-      addOrder(); addOrder(); spawnOrdTimer = 3.5;
-      ov.classList.add("hidden");
-      renderRaw(); renderAll();
-      MBG.audio.click();
+      running = true; score = 0; combo = 1; lives = 3; timeLeft = 60; resetSlots(); floats = [];
+      document.getElementById("overlay").classList.add("hidden");
+      MBG.audio.click(); updateHUD();
     }
-
-    function endGame(why) {
+    function endGame(reason) {
       running = false;
       const best = MBG.saveHighScore(SLUG, score);
-      tb.updateBest(best);
-      MBG.showAdHook("interstitial");
-      ov.classList.remove("hidden");
-      document.getElementById("ov-title").textContent = why === "life" ? "Wajan Gosong Terus!" : "Dagangan Ludes!";
-      document.getElementById("ov-desc").textContent = "Mantap juragan gorengan! Pecahin rekor omzet lagi yuk.";
-      document.getElementById("ov-stats").textContent = `Skor: ${score}  •  Best: ${best}`;
-      document.getElementById("btn-start").textContent = "GORENG LAGI";
+      tb.updateBest(best); MBG.showAdHook("interstitial");
+      document.getElementById("overlay").classList.remove("hidden");
+      document.getElementById("ov-title").textContent = reason === "life" ? "Kebanyakan Gosong!" : "Lapak Tutup!";
+      document.getElementById("ov-desc").textContent = "Pelanggan puas dengan gorengan hangat & garing!";
+      document.getElementById("ov-stats").textContent = `Omzet: Rp ${score.toLocaleString("id-ID")} • Best: Rp ${best.toLocaleString("id-ID")}`;
+      document.getElementById("btn-start").textContent = "BUKA LAGI";
       if (score > 0) MBG.audio.win(); else MBG.audio.bad();
     }
-
     document.getElementById("btn-start").addEventListener("click", startGame);
-    renderRaw(); renderAll();
 
     let lastT = performance.now();
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastT) / 1000);
-      lastT = now;
-      if (running) {
-        timeLeft -= dt;
-        if (timeLeft <= 0) { endGame("time"); }
-        pans.forEach((p) => {
-          if (p) p.prog += dt / MENU[p.menuId].cookTime;
-        });
-        for (let i = orders.length - 1; i >= 0; i--) {
-          orders[i].patience -= dt;
-          if (orders[i].patience <= 0) {
-            orders.splice(i, 1);
-            lives--; combo = 1;
-            MBG.audio.bad();
-            msgEl.textContent = "Pelanggan keburu pergi! -1 nyawa.";
+      const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      const tSec = now * 0.001;
+
+      // Warm wooden street-stall backdrop + striped awning
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#451a03"); bg.addColorStop(0.5, "#2b1206"); bg.addColorStop(1, "#180a03");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      // Striped red-white Gerobak awning across top edge
+      const sw = 48;
+      for (let x = 0; x < W; x += sw) {
+        ctx.fillStyle = Math.floor(x / sw) % 2 === 0 ? "#b91c1c" : "#fef2f2";
+        ctx.fillRect(x, 0, sw, 26);
+        ctx.beginPath(); ctx.arc(x + sw / 2, 26, sw / 2, 0, Math.PI); ctx.fill();
+      }
+
+      const lay = getPanLayout();
+      // Subtle flame glow under the wok
+      const fg = ctx.createRadialGradient(lay.cx, lay.cy, lay.panR * 0.5, lay.cx, lay.cy, lay.panR * 1.25);
+      fg.addColorStop(0, "rgba(249,115,22,0.32)"); fg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(lay.cx, lay.cy, lay.panR * 1.25, 0, Math.PI * 2); ctx.fill();
+
+      // Wok handles
+      ctx.fillStyle = "#18181b";
+      ctx.beginPath(); ctx.roundRect(lay.cx - lay.panR - 34, lay.cy - 16, 48, 32, 10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(lay.cx + lay.panR - 14, lay.cy - 16, 48, 32, 10); ctx.fill();
+
+      // Cast iron wok rim
+      const rim = ctx.createRadialGradient(lay.cx, lay.cy, lay.panR * 0.85, lay.cx, lay.cy, lay.panR * 1.06);
+      rim.addColorStop(0, "#18181b"); rim.addColorStop(0.6, "#52525b"); rim.addColorStop(1, "#09090b");
+      ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(lay.cx, lay.cy, lay.panR * 1.06, 0, Math.PI * 2); ctx.fill();
+
+      // Golden bubbling oil pool
+      const oil = ctx.createRadialGradient(lay.cx - lay.panR * 0.18, lay.cy - lay.panR * 0.22, 12, lay.cx, lay.cy, lay.panR * 0.96);
+      oil.addColorStop(0, "#fef08a"); oil.addColorStop(0.35, "#f59e0b"); oil.addColorStop(0.82, "#b45309"); oil.addColorStop(1, "#451a03");
+      ctx.fillStyle = oil; ctx.beginPath(); ctx.arc(lay.cx, lay.cy, lay.panR * 0.96, 0, Math.PI * 2); ctx.fill();
+
+      // Animated oil bubbles
+      bubbles.forEach((b) => {
+        const bx = lay.cx + (b.x - 0.5) * lay.panR * 1.5;
+        const by = lay.cy + (b.y - 0.5) * lay.panR * 1.5;
+        if (Math.hypot(bx - lay.cx, by - lay.cy) < lay.panR * 0.86) {
+          const rad = b.r * (0.65 + 0.45 * Math.sin(tSec * 6 * b.s + b.ph));
+          ctx.strokeStyle = "rgba(255,251,235,0.45)"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
+
+      // Slots & gorengan
+      lay.slotPos.forEach((p, i) => {
+        const s = slots[i];
+        if (s.state === "empty") {
+          ctx.setLineDash([7, 6]); ctx.strokeStyle = "rgba(254,243,199,0.5)"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(254,243,199,0.85)"; ctx.font = "900 13px system-ui"; ctx.textAlign = "center";
+          ctx.fillText("+ GORENG", p.x, p.y + 5);
+        } else {
+          if (running) {
+            s.t += dt;
+            if (Math.random() < dt * 7) spawnSteam(p.x + (Math.random() - 0.5) * p.r, p.y, "rgba(255,255,255,0.35)", 1);
+          }
+          const prog = s.t / s.max;
+          drawGorengan(p.x, p.y, p.r * 0.92, s.kind.id, prog, tSec);
+
+          // Crisp radial cook timer ring
+          const ringCol = prog < 0.72 ? "#fde047" : prog <= 1.24 ? "#22c55e" : "#ef4444";
+          ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = ringCol; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.min(1, prog / 1.24) * Math.PI * 2); ctx.stroke();
+
+          ctx.fillStyle = "#fff"; ctx.font = "900 12px system-ui"; ctx.textAlign = "center";
+          const lbl = prog < 0.72 ? s.kind.name : prog <= 1.24 ? "ANGKAT!" : "GOSONG!";
+          ctx.fillStyle = prog > 1.24 ? "#fca5a5" : prog >= 0.72 ? "#86efac" : "#fef3c7";
+          ctx.fillText(lbl, p.x, p.y + p.r + 20);
+
+          if (running && prog > 1.75) {
+            combo = 1; lives--; MBG.audio.bad(); MBG.vibrate(45);
+            spawnFloat(p.x, p.y - 24, "TERLALU GOSONG!", "#fca5a5");
+            s.state = "empty"; s.kind = null; s.t = 0;
             if (lives <= 0) endGame("life");
           }
         }
-        spawnOrdTimer -= dt;
-        if (spawnOrdTimer <= 0) {
-          addOrder();
-          spawnOrdTimer = Math.max(2.2, 4.2 - (60 - timeLeft) * 0.03);
-        }
-        if (orders.length === 0) addOrder();
-        renderAll();
+      });
+
+      // Steam & spark particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i]; pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.r += dt * 10;
+        ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+        if (pt.life <= 0) particles.splice(i, 1);
       }
+      ctx.globalAlpha = 1;
+
+      for (let i = floats.length - 1; i >= 0; i--) {
+        const f = floats[i]; f.life -= dt; f.y -= dt * 42;
+        ctx.globalAlpha = Math.max(0, f.life); ctx.font = "900 18px system-ui"; ctx.textAlign = "center";
+        ctx.fillStyle = "#000"; ctx.fillText(f.txt, f.x + 1, f.y + 1);
+        ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);
+        if (f.life <= 0) floats.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+
+      if (running) { timeLeft -= dt; if (timeLeft <= 0) endGame("time"); updateHUD(); }
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);

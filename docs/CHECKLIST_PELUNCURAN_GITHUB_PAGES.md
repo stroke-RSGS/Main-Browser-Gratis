@@ -1,8 +1,8 @@
 # Checklist Peluncuran — GitHub Pages
 
-1. **Ekstrak ZIP** `main-browser-gratis-portal-v1.zip` ke komputer.
+1. **Ekstrak ZIP** `main-browser-gratis-portal-v2-final.zip` ke komputer.
 2. **Buat repository baru** di GitHub (contoh: `main-browser-gratis`, visibilitas *Public*).
-3. **Upload seluruh isi folder** `main-browser-gratis/` ke root repo (pastikan `.nojekyll`, `index.html`, `css/`, `js/`, `games/`, `assets/`, `ads.txt`, `sitemap.xml` ada di root).
+3. **Upload seluruh isi folder hasil ekstrak** ke root repo (pastikan `.nojekyll`, `index.html`, `css/`, `js/`, `games/`, `assets/`, `ads.txt`, `sitemap.xml` ada di root).
 4. **Aktifkan GitHub Pages:**
    - Buka *Settings → Pages*
    - Source: *Deploy from a branch*

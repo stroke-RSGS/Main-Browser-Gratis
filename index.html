@@ -3,94 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Main Browser Gratis (MBG) — Kopgab Merah Putih Arcade</title>
-  <meta name="description" content="Portal game web ringan gratis & tanpa login: 3 simulator 3D, 3 game lokal 2D Indonesia, dan 6 arcade global. Langsung main di browser HP atau laptop!" />
-  <meta property="og:title" content="Main Browser Gratis (MBG) — 12 Game Ringan Tanpa Login" />
-  <meta property="og:description" content="Parodi hiburan Kopgab Merah Putih: MBG Simulator 3D, Kopdes Simulator 3D, Nyelip Tol Jakarta 3D, Gorengan Rush, dan arcade global." />
+  <title>Main Browser Gratis (MBG) v2 — 12 Game Web 2D &amp; 3D PBR</title>
+  <meta name="description" content="Portal game browser HTML5 Kopgab Merah Putih v2! 12 game gratis dengan model 3D PBR & ilustrasi 2D tajam — langsung main tanpa login." />
+  <meta property="og:title" content="Main Browser Gratis (MBG) v2 — Kopgab Merah Putih" />
   <meta property="og:image" content="assets/og-banner.svg" />
   <meta name="theme-color" content="#dc2626" />
-  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/portal.css" />
 </head>
 <body>
-  <div class="flag-bar"></div>
-  <header class="site-header">
-    <div class="container header-inner">
+  <div class="wrap">
+    <nav class="nav-bar">
       <a class="brand" href="index.html">
-        <img src="assets/icon.svg" alt="Logo MBG" />
-        <div>
-          <div class="brand-title">Main Browser Gratis</div>
-          <div class="brand-sub">Kopgab Merah Putih • Parodi</div>
-        </div>
+        <img src="assets/icon.svg" alt="MBG Logo" />
+        <span>Main Browser Gratis <span style="color:#f59e0b;font-size:12px;">v2</span></span>
       </a>
-      <div class="header-actions">
-        <a class="btn" id="btn-resume" href="#" style="display:none;">↻ Lanjut</a>
-        <button class="btn btn-primary" id="btn-random" type="button">🎲 Main Acak</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <div class="hero-card">
-        <div>
-          <span class="hero-kicker">100% Gratis • Anonim • Tanpa Login</span>
-          <h1>Nongkrong &amp; Main Cepat di Browser HP.</h1>
-          <p>Koleksi game HTML5 parodi hiburan <strong>Kopgab Merah Putih</strong> — dari simulator 3D dapur umum &amp; koperasi desa, selap-selip tol Jakarta, gorengan rush, hingga arcade global satu-tap.</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a class="btn btn-primary" href="games/mbg-simulator/index.html">🍱 Main MBG Simulator</a>
-            <a class="btn" href="games/nyelip-tol-jakarta/index.html">🏍️ Nyelip Tol Jakarta</a>
-            <a class="btn" href="games/kopdes-simulator/index.html">🏪 Kopdes Simulator</a>
-          </div>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-box">
-            <div class="stat-num">12</div>
-            <div class="stat-lbl">Game Aktif</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num">0</div>
-            <div class="stat-lbl">Login / Instal</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="stat-plays">0</div>
-            <div class="stat-lbl">Main Lokalmu</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="controls-bar">
-      <div class="tabs" role="tablist" aria-label="Filter kategori game">
-        <button class="tab active" data-filter="all" type="button">Semua (12)</button>
-        <button class="tab" data-filter="sim3d" type="button">Simulator 3D (3)</button>
-        <button class="tab" data-filter="lokal2d" type="button">Lokal 2D (3)</button>
-        <button class="tab" data-filter="global" type="button">Global Arcade (6)</button>
-      </div>
-      <input class="search-input" id="search-input" type="search" placeholder="Cari game (gorengan, 3D, drift...)" aria-label="Cari game" />
-    </div>
-
-    <section class="grid" id="games-grid" aria-live="polite"></section>
-
-    <div class="ad-slot" role="complementary" aria-label="Slot sponsor">
-      Slot Sponsor / Iklan Display Responsif (siap diaktifkan setelah persetujuan jaringan iklan &amp; pengisian <code>ads.txt</code>)
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <strong>Main Browser Gratis (MBG)</strong> — Identitas fiktif/parodi hiburan <em>Kopgab Merah Putih</em>.<br />
-        Tidak berafiliasi dengan lembaga resmi pemerintah atau organisasi nyata mana pun. Skor disimpan lokal di perangkat Anda.
-      </div>
-      <div class="footer-links">
+      <div class="nav-links">
         <a href="about.html">Tentang</a>
         <a href="privacy.html">Privasi</a>
         <a href="terms.html">Ketentuan</a>
       </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <span class="hero-tag">Kopgab Merah Putih • Edisi v2 HD</span>
+        <h1>Main Browser Gratis<br /><span style="color:#f59e0b;">Model 3D PBR &amp; Ilustrasi Baru</span></h1>
+        <p>Semua 12 game ditingkatkan total: <strong>Nyelip Tol Jakarta 3D</strong>, <strong>MBG Simulator</strong> (dapur stainless + ompreng 5 sekat), <strong>Kopdes Simulator</strong> (kios limasan + warga), plus 9 game 2D berilustrasi tajam.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box"><strong>12</strong><span>Game v2</span></div>
+        <div class="stat-box"><strong>3D PBR</strong><span>Refleksi IBL</span></div>
+        <div class="stat-box"><strong id="stat-plays">0</strong><span>Sesi Main</span></div>
+      </div>
+    </header>
+
+    <div class="continue-bar hidden" id="continue-bar"></div>
+
+    <div class="toolbar">
+      <div class="chips">
+        <button class="chip active" data-cat="all" type="button">Semua (12)</button>
+        <button class="chip" data-cat="3d" type="button">3D PBR (3)</button>
+        <button class="chip" data-cat="lokal" type="button">Lokal ID (3)</button>
+        <button class="chip" data-cat="global" type="button">Arcade (6)</button>
+      </div>
+      <input class="search-input" id="search" type="search" placeholder="Cari game (mis. tol, mbg, kopdes)..." />
     </div>
-  </footer>
+
+    <main class="grid" id="games-grid"></main>
+
+    <div class="ad-slot" id="ad-slot-home">Slot Iklan Ramah Pengguna (siap diaktifkan setelah persetujuan AdSense / sponsor)</div>
+
+    <footer class="footer">
+      <span>© 2026 Main Browser Gratis — Kopgab Merah Putih (Satire &amp; Hiburan, tidak berafiliasi dengan lembaga pemerintah).</span>
+      <span><a href="privacy.html">Kebijakan Privasi</a> • <a href="terms.html">Ketentuan Layanan</a></span>
+    </footer>
+  </div>
 
   <script src="js/mbg-sdk.js"></script>
   <script src="js/games-catalog.js"></script>

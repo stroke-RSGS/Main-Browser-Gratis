@@ -1,172 +1,183 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Burger Stack — Main Browser Gratis</title>
+  <title>Burger Stack v2 — Main Browser Gratis</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1c1917; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    canvas { position: fixed; inset: 48px 0 0 0; width: 100%; height: calc(100% - 48px); display: block; touch-action: manipulation; }
-    .hud { position: fixed; top: 56px; left: 12px; right: 12px; z-index: 10; display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; pointer-events: none; }
-    .pill { background: rgba(28,25,23,0.85); border: 1px solid rgba(251,146,60,0.45); border-radius: 12px; padding: 6px 12px; }
-    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(12,10,9,0.85); backdrop-filter: blur(6px); }
-    .panel { background: #292524; border: 1px solid rgba(251,146,60,0.45); border-radius: 22px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
-    .btn-start { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #2c1608; color: #fef3c7; font-family: system-ui, -apple-system, sans-serif; }
+    canvas { display: block; width: 100%; height: calc(100vh - 48px); margin-top: 48px; touch-action: manipulation; }
+    .hud { position: fixed; top: 56px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+    .pill { background: rgba(24,12,5,0.84); border: 1px solid rgba(251,191,36,0.38); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 13px; }
+    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(24,12,5,0.78); backdrop-filter: blur(8px); }
+    .panel { background: linear-gradient(160deg, #451a03, #1c0f06); border: 1px solid rgba(251,191,36,0.45); border-radius: 24px; padding: 26px; max-width: 380px; width: 100%; text-align: center; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 900; color: #fde68a; background: rgba(245,158,11,0.22); border: 1px solid rgba(251,191,36,0.45); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
   <div class="hud">
-    <div class="pill">Height: <span id="ui-lvl">0</span></div>
-    <div class="pill">Score: <span id="ui-score">0</span></div>
+    <div class="pill">🍔 Tumpukan: <span id="ui-score">0</span></div>
+    <div class="pill">Ketuk = Jatuhkan Lapis</div>
   </div>
   <div class="overlay" id="overlay">
     <div class="panel">
-      <div style="font-size:48px;margin-bottom:6px;">🍔</div>
-      <h1 id="ov-title" style="margin:0 0 8px;">Burger Stack</h1>
-      <p id="ov-desc" style="color:#d6d3d1;font-size:14px;line-height:1.5;margin:0 0 16px;">Tap anywhere or press <strong>SPACE</strong> to drop patties, cheese, lettuce, and tomatoes! Overhang slices get trimmed—hit exact center for streak bonuses!</p>
-      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#fdba74;"></div>
-      <button class="btn-start" id="btn-start" type="button">START GRILL</button>
+      <span class="tag">EDISI v2 • ILUSTRASI DINER</span>
+      <h1 id="ov-title">Burger Stack</h1>
+      <p id="ov-desc">Ketuk layar tepat di tengah untuk menumpuk <strong>patty panggang</strong>, <strong>keju leleh</strong>, <strong>selada keriting</strong>, &amp; <strong>tomat segar</strong> setinggi mungkin!</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:900;color:#fde047;"></div>
+      <button class="btn" id="btn-start" type="button">MULAI SUSUN</button>
     </div>
   </div>
-
   <script src="../../js/mbg-sdk.js"></script>
   <script>
   (function () {
     const SLUG = "burger-stack";
     const tb = MBG.mountTopBar({ title: "Burger Stack", slug: SLUG });
-    const cv = document.getElementById("c");
-    const ctx = cv.getContext("2d");
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
     let W = 0, H = 0;
-    function resize() {
-      W = window.innerWidth; H = Math.max(240, window.innerHeight - 48);
-      cv.width = W; cv.height = H;
-    }
-    resize(); window.addEventListener("resize", resize);
+    function resize() { W = c.width = window.innerWidth; H = c.height = Math.max(1, window.innerHeight - 48); }
+    window.addEventListener("resize", resize); resize();
 
-    const LAYERS = [
-      { col: "#78350f", name: "Patty" },
-      { col: "#facc15", name: "Cheese" },
-      { col: "#22c55e", name: "Lettuce" },
-      { col: "#ef4444", name: "Tomato" },
-      { col: "#d97706", name: "Bun" }
-    ];
-
-    let running = false, stack = [], cur = null, dir = 1, spd = 220, score = 0, streak = 0, toast = "", toastT = 0;
-
-    function nextLayer() {
-      const top = stack[stack.length - 1];
-      const spec = LAYERS[(stack.length - 1) % LAYERS.length];
-      cur = { x: W / 2 - 140, w: top.w, h: 24, col: spec.col };
-      dir = Math.random() > 0.5 ? 1 : -1;
-      cur.x = dir > 0 ? Math.max(20, W / 2 - 170) : Math.min(W - top.w - 20, W / 2 + 170 - top.w);
-      spd = Math.min(480, 210 + stack.length * 14);
-    }
+    const TYPES = ["bun_bot", "patty", "cheese", "lettuce", "tomato", "bun_top"];
+    let running = false, layers = [], mover = null, dir = 1, spd = 190, falling = [], floats = [];
+    const LH = 28;
 
     function reset() {
-      stack = [{ x: W / 2 - 105, w: 210, h: 28, col: "#d97706" }];
-      score = 0; streak = 0; toast = ""; toastT = 0;
-      nextLayer();
-      document.getElementById("ui-lvl").textContent = "0";
-      document.getElementById("ui-score").textContent = "0";
+      layers = [{ x: W / 2, w: Math.min(220, W * 0.56), type: "bun_bot" }];
+      falling = []; floats = [];
+      spawnMover(); spd = 190;
     }
-
+    function spawnMover() {
+      const top = layers[layers.length - 1];
+      const t = TYPES[(layers.length % 5) + 1] || "patty";
+      mover = { x: 60, w: top.w, type: t }; dir = 1;
+    }
     function drop() {
-      if (!running || !cur) return;
-      const top = stack[stack.length - 1];
-      const left = Math.max(cur.x, top.x);
-      const right = Math.min(cur.x + cur.w, top.x + top.w);
-      const overlap = right - left;
-      if (overlap <= 8) {
+      if (!running || !mover) return;
+      const top = layers[layers.length - 1];
+      const left = Math.max(top.x - top.w / 2, mover.x - mover.w / 2);
+      const right = Math.min(top.x + top.w / 2, mover.x + mover.w / 2);
+      const ov = right - left;
+      if (ov <= 10) {
         running = false;
-        const best = MBG.saveHighScore(SLUG, score);
-        tb.updateBest(best);
-        MBG.audio.crash();
-        MBG.showAdHook("interstitial");
+        const sc = layers.length - 1;
+        const best = MBG.saveHighScore(SLUG, sc); tb.updateBest(best); MBG.showAdHook("interstitial");
+        MBG.audio.bad();
         document.getElementById("overlay").classList.remove("hidden");
-        document.getElementById("ov-title").textContent = "Burger Toppled!";
-        document.getElementById("ov-desc").textContent = `You stacked ${stack.length - 1} delicious layers.`;
-        document.getElementById("ov-stats").textContent = `Score: ${score}  •  Best: ${best}`;
-        document.getElementById("btn-start").textContent = "STACK AGAIN";
+        document.getElementById("ov-title").textContent = "Burger Roboh!";
+        document.getElementById("ov-stats").textContent = `Tinggi: ${sc} • Best: ${best}`;
+        document.getElementById("btn-start").textContent = "SUSUN LAGI";
         return;
       }
-      if (Math.abs(cur.x - top.x) <= 7) {
-        streak++;
-        const pts = 30 + streak * 10;
-        score += pts;
-        stack.push({ x: top.x, w: top.w, h: 24, col: cur.col });
-        toast = `PERFECT! +${pts}`; toastT = 0.65;
-        MBG.audio.coin();
+      const perfect = Math.abs(mover.x - top.x) < 10;
+      const nw = perfect ? top.w : ov;
+      const nx = perfect ? top.x : left + ov / 2;
+      if (!perfect) {
+        const cutW = mover.w - nw;
+        const cutX = mover.x > top.x ? right + cutW / 2 : left - cutW / 2;
+        falling.push({ x: cutX, y: 0, w: cutW, type: mover.type, vy: 40, rot: 0, vr: mover.x > top.x ? 2.5 : -2.5 });
       } else {
-        streak = 0; score += 15;
-        stack.push({ x: left, w: overlap, h: 24, col: cur.col });
-        toast = "+15"; toastT = 0.4;
-        MBG.audio.click();
+        floats.push({ x: nx, y: H * 0.56, txt: "PERFECT!", life: 0.75 });
       }
-      document.getElementById("ui-lvl").textContent = stack.length - 1;
-      document.getElementById("ui-score").textContent = score;
-      nextLayer();
+      layers.push({ x: nx, w: nw, type: mover.type });
+      spd = Math.min(430, spd + 10);
+      if (perfect) MBG.audio.coin(); else MBG.audio.click();
+      document.getElementById("ui-score").textContent = layers.length - 1;
+      spawnMover();
     }
 
-    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); drop(); });
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space") { e.preventDefault(); if (running) drop(); }
-    });
-    document.getElementById("btn-start").addEventListener("click", () => {
-      reset(); running = true;
-      document.getElementById("overlay").classList.add("hidden");
-      MBG.audio.click();
-    });
+    function drawLayer(x, y, w, type) {
+      ctx.save(); ctx.translate(x, y);
+      if (type === "bun_bot") {
+        const g = ctx.createLinearGradient(0, -LH / 2, 0, LH / 2);
+        g.addColorStop(0, "#fbbf24"); g.addColorStop(1, "#b45309");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w / 2, -LH / 2, w, LH, [4, 4, 14, 14]); ctx.fill();
+      } else if (type === "bun_top") {
+        const g = ctx.createLinearGradient(0, -LH, 0, LH / 2);
+        g.addColorStop(0, "#f59e0b"); g.addColorStop(1, "#92400e");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w / 2, -LH * 0.7, w, LH * 1.15, [24, 24, 5, 5]); ctx.fill();
+        ctx.fillStyle = "#fef3c7";
+        for (let sx = -w * 0.34; sx <= w * 0.34; sx += 24) {
+          ctx.beginPath(); ctx.ellipse(sx, -LH * 0.25 + (Math.abs(sx) % 12 - 5), 4, 2, 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (type === "patty") {
+        const g = ctx.createLinearGradient(0, -LH / 2, 0, LH / 2);
+        g.addColorStop(0, "#7c2d12"); g.addColorStop(1, "#3b1708");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w / 2, -LH / 2 + 2, w, LH - 4, 9); ctx.fill();
+        ctx.strokeStyle = "#1c0a03"; ctx.lineWidth = 3;
+        for (let gx = -w / 2 + 16; gx < w / 2 - 12; gx += 22) {
+          ctx.beginPath(); ctx.moveTo(gx, -LH / 2 + 6); ctx.lineTo(gx + 6, LH / 2 - 6); ctx.stroke();
+        }
+      } else if (type === "cheese") {
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.roundRect(-w / 2, -LH / 2 + 6, w, 12, 4); ctx.fill();
+        // Melted cheese triangular drip
+        ctx.beginPath(); ctx.moveTo(-w * 0.22, 2); ctx.lineTo(-w * 0.1, 2); ctx.lineTo(-w * 0.16, 17); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(w * 0.18, 2); ctx.lineTo(w * 0.3, 2); ctx.lineTo(w * 0.24, 14); ctx.closePath(); ctx.fill();
+      } else if (type === "lettuce") {
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath(); ctx.moveTo(-w / 2, 0);
+        for (let lx = -w / 2; lx <= w / 2; lx += 16) ctx.quadraticCurveTo(lx + 8, lx % 32 === 0 ? -12 : 12, lx + 16, 0);
+        ctx.lineTo(w / 2, 8); ctx.lineTo(-w / 2, 8); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.roundRect(-w / 2, -LH / 2 + 5, w, LH - 10, 6); ctx.fill();
+        ctx.fillStyle = "#fca5a5";
+        for (let tx = -w * 0.3; tx <= w * 0.3; tx += 28) { ctx.beginPath(); ctx.ellipse(tx, 0, 5, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.restore();
+    }
 
-    reset();
+    document.getElementById("btn-start").addEventListener("click", () => {
+      reset(); running = true; document.getElementById("overlay").classList.add("hidden"); document.getElementById("ui-score").textContent = "0"; MBG.audio.click();
+    });
+    c.addEventListener("pointerdown", drop);
+    window.addEventListener("keydown", (e) => { if (e.key === " " && running) { e.preventDefault(); drop(); } });
+
     let lastT = performance.now();
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastT) / 1000);
-      lastT = now;
+      const dt = Math.min(0.04, (now - lastT) / 1000); lastT = now;
+      // Warm diner tile backdrop + wooden table counter
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#3b1d0a"); bg.addColorStop(0.75, "#231105"); bg.addColorStop(1, "#180a03");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(255,237,213,0.06)"; ctx.lineWidth = 1;
+      for (let y = 0; y < H * 0.85; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-      if (running && cur) {
-        cur.x += dir * spd * dt;
-        if (cur.x < 16) { cur.x = 16; dir = 1; }
-        if (cur.x + cur.w > W - 16) { cur.x = W - 16 - cur.w; dir = -1; }
-      }
-      toastT = Math.max(0, toastT - dt);
+      const baseY = H * 0.84;
+      const offsetY = Math.max(0, (layers.length - 8) * LH);
+      // Ceramic white serving plate
+      ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.ellipse(W / 2, baseY + offsetY + 18, Math.min(160, W * 0.44), 14, 0, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = "#1c1917";
-      ctx.fillRect(0, 0, W, H);
-      const baseLine = H - 90;
-      const scroll = Math.max(0, (stack.length - 8) * 24);
-
-      // Plate
-      ctx.fillStyle = "#e7e5e4";
-      ctx.fillRect(W / 2 - 140, baseLine + 28 + scroll, 280, 12);
-
-      stack.forEach((b, i) => {
-        const y = baseLine - i * 24 + scroll;
-        if (y > H + 30) return;
-        ctx.fillStyle = b.col;
-        ctx.fillRect(b.x, y, b.w, b.h - 2);
-        ctx.fillStyle = "rgba(255,255,255,0.18)";
-        ctx.fillRect(b.x, y, b.w, 5);
+      layers.forEach((l, i) => {
+        const y = baseY - i * (LH - 3) + offsetY;
+        if (y < H + 40 && y > -40) drawLayer(l.x, y, l.w, l.type);
       });
 
-      if (cur && running) {
-        const y = Math.max(120, baseLine - stack.length * 24 - 28 + scroll);
-        ctx.fillStyle = cur.col;
-        ctx.fillRect(cur.x, y, cur.w, cur.h - 2);
+      if (running && mover) {
+        mover.x += dir * dt * spd;
+        if (mover.x > W - 55) dir = -1;
+        if (mover.x < 55) dir = 1;
+        drawLayer(mover.x, baseY - layers.length * (LH - 3) + offsetY - 12, mover.w, mover.type);
       }
-
-      if (toastT > 0 && toast) {
-        ctx.fillStyle = "#fde047";
-        ctx.font = "900 22px system-ui";
-        ctx.textAlign = "center";
-        ctx.fillText(toast, W / 2, 130);
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i]; f.vy += 420 * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
+        ctx.save(); ctx.translate(f.x, baseY - layers.length * (LH - 3) + offsetY + f.y); ctx.rotate(f.rot);
+        drawLayer(0, 0, f.w, f.type); ctx.restore();
+        if (f.y > H) falling.splice(i, 1);
       }
-
+      for (let i = floats.length - 1; i >= 0; i--) {
+        const fl = floats[i]; fl.life -= dt; fl.y -= dt * 45;
+        ctx.globalAlpha = Math.max(0, fl.life * 1.4); ctx.fillStyle = "#fde047"; ctx.font = "900 22px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(fl.txt, fl.x, fl.y);
+        if (fl.life <= 0) floats.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
       requestAnimationFrame(loop);
     }
-    requestAnimationFrame(loop);
+    reset(); requestAnimationFrame(loop);
   })();
   </script>
 </body>

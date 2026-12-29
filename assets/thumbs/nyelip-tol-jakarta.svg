@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="0.55" stop-color="#9d174d"/><stop offset="1" stop-color="#fdba74"/></linearGradient>
+        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" fill="url(#sky)"/>
+      <circle cx="160" cy="82" r="32" fill="#fef08a" opacity="0.9"/>
+      <g fill="#17153b" opacity="0.85">
+        <rect x="18" y="34" width="28" height="68"/><rect x="52" y="50" width="22" height="52"/>
+        <rect x="242" y="28" width="32" height="74"/><rect x="280" y="48" width="26" height="54"/>
+      </g>
+      <g fill="#fde047" opacity="0.8"><rect x="24" y="44" width="4" height="5"/><rect x="34" y="58" width="4" height="5"/><rect x="252" y="40" width="4" height="5"/><rect x="262" y="60" width="4" height="5"/></g>
+      <polygon points="0,200 105,98 215,98 320,200" fill="url(#road)"/>
+      <line x1="160" y1="100" x2="160" y2="200" stroke="#fde047" stroke-width="4" stroke-dasharray="14,10"/>
+      <rect x="115" y="102" width="34" height="24" rx="4" fill="#0284c7"/><rect x="115" y="113" width="34" height="4" fill="#f8fafc"/>
+      <rect x="174" y="90" width="42" height="34" rx="3" fill="#f8fafc"/><rect x="174" y="120" width="42" height="6" fill="#dc2626"/>
+      <g transform="translate(158,154)">
+        <ellipse cx="0" cy="18" rx="14" ry="5" fill="#000" opacity="0.5"/>
+        <rect x="-8" y="-12" width="16" height="28" rx="6" fill="#dc2626"/>
+        <rect x="-11" y="-22" width="22" height="14" rx="5" fill="#1e293b"/>
+        <circle cx="0" cy="-29" r="9" fill="#f8fafc"/><rect x="-7" y="-32" width="14" height="5" rx="2" fill="#0f172a"/>
+        <rect x="-6" y="6" width="12" height="4" rx="2" fill="#ff2626"/>
+      </g>
+    </svg>
