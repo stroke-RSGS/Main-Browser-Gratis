@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Main Browser Gratis (MBG) — Kopgab Merah Putih Arcade</title>
+  <meta name="description" content="Portal game web ringan gratis & tanpa login: 3 simulator 3D, 3 game lokal 2D Indonesia, dan 6 arcade global. Langsung main di browser HP atau laptop!" />
+  <meta property="og:title" content="Main Browser Gratis (MBG) — 12 Game Ringan Tanpa Login" />
+  <meta property="og:description" content="Parodi hiburan Kopgab Merah Putih: MBG Simulator 3D, Kopdes Simulator 3D, Nyelip Tol Jakarta 3D, Gorengan Rush, dan arcade global." />
+  <meta property="og:image" content="assets/og-banner.svg" />
+  <meta name="theme-color" content="#dc2626" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body>
+  <div class="flag-bar"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/icon.svg" alt="Logo MBG" />
+        <div>
+          <div class="brand-title">Main Browser Gratis</div>
+          <div class="brand-sub">Kopgab Merah Putih • Parodi</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a class="btn" id="btn-resume" href="#" style="display:none;">↻ Lanjut</a>
+        <button class="btn btn-primary" id="btn-random" type="button">🎲 Main Acak</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <div>
+          <span class="hero-kicker">100% Gratis • Anonim • Tanpa Login</span>
+          <h1>Nongkrong &amp; Main Cepat di Browser HP.</h1>
+          <p>Koleksi game HTML5 parodi hiburan <strong>Kopgab Merah Putih</strong> — dari simulator 3D dapur umum &amp; koperasi desa, selap-selip tol Jakarta, gorengan rush, hingga arcade global satu-tap.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btn-primary" href="games/mbg-simulator/index.html">🍱 Main MBG Simulator</a>
+            <a class="btn" href="games/nyelip-tol-jakarta/index.html">🏍️ Nyelip Tol Jakarta</a>
+            <a class="btn" href="games/kopdes-simulator/index.html">🏪 Kopdes Simulator</a>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-num">12</div>
+            <div class="stat-lbl">Game Aktif</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">0</div>
+            <div class="stat-lbl">Login / Instal</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-plays">0</div>
+            <div class="stat-lbl">Main Lokalmu</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls-bar">
+      <div class="tabs" role="tablist" aria-label="Filter kategori game">
+        <button class="tab active" data-filter="all" type="button">Semua (12)</button>
+        <button class="tab" data-filter="sim3d" type="button">Simulator 3D (3)</button>
+        <button class="tab" data-filter="lokal2d" type="button">Lokal 2D (3)</button>
+        <button class="tab" data-filter="global" type="button">Global Arcade (6)</button>
+      </div>
+      <input class="search-input" id="search-input" type="search" placeholder="Cari game (gorengan, 3D, drift...)" aria-label="Cari game" />
+    </div>
+
+    <section class="grid" id="games-grid" aria-live="polite"></section>
+
+    <div class="ad-slot" role="complementary" aria-label="Slot sponsor">
+      Slot Sponsor / Iklan Display Responsif (siap diaktifkan setelah persetujuan jaringan iklan &amp; pengisian <code>ads.txt</code>)
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Main Browser Gratis (MBG)</strong> — Identitas fiktif/parodi hiburan <em>Kopgab Merah Putih</em>.<br />
+        Tidak berafiliasi dengan lembaga resmi pemerintah atau organisasi nyata mana pun. Skor disimpan lokal di perangkat Anda.
+      </div>
+      <div class="footer-links">
+        <a href="about.html">Tentang</a>
+        <a href="privacy.html">Privasi</a>
+        <a href="terms.html">Ketentuan</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/mbg-sdk.js"></script>
+  <script src="js/games-catalog.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>

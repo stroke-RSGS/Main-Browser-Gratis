@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Ganti domain contoh di bawah dengan domain asli Anda saat rilis publik
+Sitemap: https://contoh-domain-mbg.com/sitemap.xml

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MBG Simulator 3D — Main Browser Gratis</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc; }
+    #scene { position: fixed; inset: 48px 0 0 0; width: 100%; height: calc(100% - 48px); display: block; }
+    .hud {
+      position: fixed; top: 56px; left: 10px; right: 10px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
+    }
+    .pill {
+      background: rgba(15,23,42,0.82); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 13px;
+    }
+    .order-card {
+      position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 10;
+      background: rgba(15,23,42,0.9); border: 2px solid #fbbf24; border-radius: 16px;
+      padding: 8px 14px; text-align: center; min-width: 250px; max-width: 92vw; pointer-events: none;
+    }
+    .order-title { font-size: 11px; color: #fde68a; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 5px; }
+    .order-slots { display: flex; justify-content: center; gap: 8px; }
+    .slot-chip {
+      min-width: 56px; padding: 5px 6px; border-radius: 10px; font-size: 11px; font-weight: 800;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    }
+    .slot-chip.done { background: #15803d; border-color: #86efac; color: #fff; text-decoration: line-through; }
+    .toast {
+      position: fixed; top: 185px; left: 50%; transform: translateX(-50%); z-index: 15;
+      font-weight: 900; font-size: 20px; text-shadow: 0 3px 10px rgba(0,0,0,0.8); pointer-events: none;
+      opacity: 0; transition: opacity 0.15s ease;
+    }
+    .toast.show { opacity: 1; }
+    .controls {
+      position: fixed; bottom: 14px; left: 10px; right: 10px; z-index: 20;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 680px; margin: 0 auto;
+    }
+    .btn-food {
+      border: 2px solid rgba(255,255,255,0.28); border-radius: 16px; padding: 12px 4px;
+      color: #fff; font-weight: 900; font-size: 13px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+    }
+    .btn-food span.emo { font-size: 24px; }
+    .btn-food span.key { font-size: 10px; opacity: 0.85; }
+    .btn-food:active { transform: scale(0.94); }
+    .f-nasi { background: #d97706; }
+    .f-lauk { background: #dc2626; }
+    .f-sayur { background: #16a34a; }
+    .f-susu { background: #2563eb; }
+    .overlay {
+      position: fixed; inset: 48px 0 0 0; z-index: 30;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(11,17,32,0.8); backdrop-filter: blur(6px);
+    }
+    .panel {
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.2); border-radius: 22px;
+      padding: 24px; max-width: 390px; width: 100%; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .panel h1 { margin: 0 0 8px; font-size: 26px; }
+    .panel p { margin: 0 0 18px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    .btn-start {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff;
+      font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="hud">
+    <div class="pill">Skor: <span id="ui-score">0</span> • x<span id="ui-combo">1</span></div>
+    <div class="pill">⏱ <span id="ui-time">60</span>d • ❤️ <span id="ui-life">3</span></div>
+  </div>
+
+  <div class="order-card hidden" id="order-card">
+    <div class="order-title">Isi Ompreng Antrean #<span id="ui-q">1</span></div>
+    <div class="order-slots" id="order-slots"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <div class="controls hidden" id="controls">
+    <button class="btn-food f-nasi" data-item="0" type="button"><span class="emo">🍚</span><span>Nasi</span><span class="key">[1]</span></button>
+    <button class="btn-food f-lauk" data-item="1" type="button"><span class="emo">🍗</span><span>Lauk</span><span class="key">[2]</span></button>
+    <button class="btn-food f-sayur" data-item="2" type="button"><span class="emo">🥦</span><span>Sayur</span><span class="key">[3]</span></button>
+    <button class="btn-food f-susu" data-item="3" type="button"><span class="emo">🥛</span><span>Susu</span><span class="key">[4]</span></button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div style="font-size:48px;margin-bottom:6px;">🍱</div>
+      <h1 id="ov-title">MBG Simulator 3D</h1>
+      <p id="ov-desc">Rakit menu ompreng parodi dapur umum sesuai kartu pesanan di atas sebelum waktu habis! Tekan <strong>1–4</strong> atau tap tombol warna. Salah isi = kombo reset &amp; nyawa berkurang.</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#fbbf24;"></div>
+      <button class="btn-start" id="btn-start" type="button">MULAI SHIFT DAPUR</button>
+    </div>
+  </div>
+
+  <script src="../../js/mbg-sdk.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+  (function () {
+    const SLUG = "mbg-simulator";
+    const tb = MBG.mountTopBar({ title: "MBG Simulator 3D", slug: SLUG });
+    const ITEMS = [
+      { id: 0, name: "Nasi", emo: "🍚", color: 0xfef3c7 },
+      { id: 1, name: "Lauk", emo: "🍗", color: 0xdc2626 },
+      { id: 2, name: "Sayur", emo: "🥦", color: 0x16a34a },
+      { id: 3, name: "Susu", emo: "🥛", color: 0x60a5fa }
+    ];
+
+    const ov = document.getElementById("overlay");
+    const ovTitle = document.getElementById("ov-title");
+    const ovDesc = document.getElementById("ov-desc");
+    const ovStats = document.getElementById("ov-stats");
+    const btnStart = document.getElementById("btn-start");
+    const orderCard = document.getElementById("order-card");
+    const orderSlots = document.getElementById("order-slots");
+    const controlsEl = document.getElementById("controls");
+    const toastEl = document.getElementById("toast");
+
+    if (typeof THREE === "undefined") {
+      ovTitle.textContent = "Perlu Koneksi Internet";
+      ovDesc.textContent = "MBG Simulator 3D membutuhkan pustaka Three.js dari CDN untuk merender grafis 3D. Pastikan koneksi aktif lalu muat ulang halaman.";
+      btnStart.textContent = "MUAT ULANG";
+      btnStart.onclick = () => location.reload();
+      return;
+    }
+
+    const canvas = document.getElementById("scene");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight - 48);
+    renderer.shadowMap.enabled = false;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.Fog(0x0f172a, 10, 26);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight - 48), 0.1, 60);
+    camera.position.set(0, 5.2, 7.6);
+    camera.lookAt(0, 0.8, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    const dir = new THREE.DirectionalLight(0xfff1d6, 0.95);
+    dir.position.set(5, 10, 6);
+    scene.add(dir);
+
+    function makeTileTexture(c1, c2, step) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      for (let y = 0; y < 256; y += step) {
+        for (let x = 0; x < 256; x += step) {
+          ctx.fillStyle = ((x / step + y / step) % 2 === 0) ? c1 : c2;
+          ctx.fillRect(x, y, step, step);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 4);
+      return tex;
+    }
+
+    // Floor & kitchen backdrop
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 18),
+      new THREE.MeshStandardMaterial({ map: makeTileTexture("#1e293b", "#0f172a", 64), roughness: 0.8 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.2;
+    scene.add(floor);
+
+    const backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 6, 0.4),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b })
+    );
+    backWall.position.set(0, 1.8, -5.2);
+    scene.add(backWall);
+
+    // Merah Putih parody banner
+    const bannerRed = new THREE.Mesh(new THREE.BoxGeometry(10, 0.65, 0.1), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+    bannerRed.position.set(0, 3.6, -4.95);
+    scene.add(bannerRed);
+    const bannerWhite = new THREE.Mesh(new THREE.BoxGeometry(10, 0.65, 0.1), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    bannerWhite.position.set(0, 2.95, -4.95);
+    scene.add(bannerWhite);
+
+    // Conveyor counter
+    const beltMat = new THREE.MeshStandardMaterial({ map: makeTileTexture("#334155", "#475569", 32), roughness: 0.6 });
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 3.2), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+    counter.position.set(0, -0.5, 0);
+    scene.add(counter);
+
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(16, 0.12, 2.5), beltMat);
+    belt.position.set(0, 0.16, 0);
+    scene.add(belt);
+
+    // 4 Serving vats along back edge
+    ITEMS.forEach((it, idx) => {
+      const vat = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.5, 1.1),
+        new THREE.MeshStandardMaterial({ color: it.color, roughness: 0.4 })
+      );
+      vat.position.set(-3.1 + idx * 2.07, 0.4, -2.1);
+      scene.add(vat);
+    });
+
+    // Active 3D stainless tray (ompreng)
+    const trayGroup = new THREE.Group();
+    const trayBase = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.22, 1.85),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.6, roughness: 0.25 })
+    );
+    trayGroup.add(trayBase);
+    const foodMeshes = [];
+    const offsets = [[-0.65, 0.28, -0.4], [0.65, 0.28, -0.4], [-0.65, 0.28, 0.42], [0.65, 0.28, 0.42]];
+    ITEMS.forEach((it, i) => {
+      const geo = i === 3 ? new THREE.CylinderGeometry(0.28, 0.28, 0.55, 12) :
+                  i === 2 ? new THREE.DodecahedronGeometry(0.36, 0) :
+                  i === 1 ? new THREE.BoxGeometry(0.75, 0.34, 0.52) :
+                            new THREE.SphereGeometry(0.4, 12, 10);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: it.color, roughness: 0.45 }));
+      mesh.position.set(offsets[i][0], offsets[i][1], offsets[i][2]);
+      mesh.scale.y = i === 0 ? 0.65 : 1;
+      mesh.visible = false;
+      trayGroup.add(mesh);
+      foodMeshes.push(mesh);
+    });
+    trayGroup.position.set(0, 0.34, 0);
+    scene.add(trayGroup);
+
+    // Floating celebration cubes pool
+    const sparks = [];
+    for (let i = 0; i < 16; i++) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      s.visible = false;
+      scene.add(s);
+      sparks.push({ mesh: s, vx: 0, vy: 0, vz: 0, life: 0 });
+    }
+    function burst(colorHex) {
+      sparks.forEach((s) => {
+        s.mesh.material.color.setHex(colorHex);
+        s.mesh.position.set(trayGroup.position.x, 0.9, 0);
+        s.vx = (Math.random() - 0.5) * 4;
+        s.vy = 2 + Math.random() * 3;
+        s.vz = (Math.random() - 0.5) * 3;
+        s.life = 0.45;
+        s.mesh.visible = true;
+      });
+    }
+
+    // Game state
+    let running = false;
+    let score = 0;
+    let combo = 1;
+    let lives = 3;
+    let timeLeft = 60;
+    let served = 0;
+    let target = [];
+    let filled = new Set();
+    let traySlide = 0;
+    let toastTimer = null;
+
+    function showToast(msg, col) {
+      toastEl.textContent = msg;
+      toastEl.style.color = col || "#fde047";
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 650);
+    }
+
+    function updateHUD() {
+      document.getElementById("ui-score").textContent = score;
+      document.getElementById("ui-combo").textContent = combo;
+      document.getElementById("ui-time").textContent = Math.max(0, Math.ceil(timeLeft));
+      document.getElementById("ui-life").textContent = lives;
+      document.getElementById("ui-q").textContent = served + 1;
+    }
+
+    function renderOrderCard() {
+      orderSlots.innerHTML = target.map((id) => {
+        const it = ITEMS[id];
+        const done = filled.has(id);
+        return `<div class="slot-chip ${done ? 'done' : ''}">${it.emo} ${it.name}</div>`;
+      }).join("");
+    }
+
+    function nextOrder() {
+      const count = served < 3 ? 2 : served < 8 ? 3 : 4;
+      const pool = [0, 1, 2, 3];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      target = pool.slice(0, count).sort((a, b) => a - b);
+      filled = new Set();
+      foodMeshes.forEach((m) => { m.visible = false; });
+      traySlide = -4.5;
+      renderOrderCard();
+      updateHUD();
+    }
+
+    function startGame() {
+      running = true;
+      score = 0; combo = 1; lives = 3; timeLeft = 60; served = 0;
+      ov.classList.add("hidden");
+      orderCard.classList.remove("hidden");
+      controlsEl.classList.remove("hidden");
+      MBG.audio.click();
+      nextOrder();
+    }
+
+    function endGame(reason) {
+      running = false;
+      const best = MBG.saveHighScore(SLUG, score);
+      tb.updateBest(best);
+      MBG.showAdHook("interstitial");
+      orderCard.classList.add("hidden");
+      controlsEl.classList.add("hidden");
+      ov.classList.remove("hidden");
+      ovTitle.textContent = reason === "life" ? "Dapur Kewalahan!" : "Shift Selesai!";
+      ovDesc.textContent = `${served} ompreng berhasil disajikan rapi ke antrean.`;
+      ovStats.textContent = `Skor: ${score}  •  Rekor Terbaik: ${best}`;
+      btnStart.textContent = "MAIN LAGI";
+      if (score > 0) MBG.audio.win(); else MBG.audio.bad();
+    }
+
+    function pickItem(id) {
+      if (!running) return;
+      if (target.includes(id) && !filled.has(id)) {
+        filled.add(id);
+        foodMeshes[id].visible = true;
+        foodMeshes[id].scale.setScalar(1.3);
+        MBG.audio.coin();
+        MBG.vibrate(15);
+        renderOrderCard();
+        if (filled.size === target.length) {
+          const pts = target.length * 25 * combo;
+          score += pts;
+          served++;
+          combo = Math.min(8, combo + 1);
+          burst(0x22c55e);
+          showToast(`+${pts} MANTAP!`, "#86efac");
+          MBG.audio.good();
+          setTimeout(() => { if (running) nextOrder(); }, 180);
+        }
+      } else {
+        combo = 1;
+        lives--;
+        burst(0xef4444);
+        showToast("SALAH MENU!", "#fca5a5");
+        MBG.audio.bad();
+        MBG.vibrate(45);
+        if (lives <= 0) {
+          endGame("life");
+          return;
+        }
+      }
+      updateHUD();
+    }
+
+    document.querySelectorAll("[data-item]").forEach((btn) => {
+      btn.addEventListener("click", () => pickItem(Number(btn.getAttribute("data-item"))));
+    });
+    window.addEventListener("keydown", (e) => {
+      if (!running) return;
+      if (e.key >= "1" && e.key <= "4") pickItem(Number(e.key) - 1);
+    });
+    btnStart.addEventListener("click", startGame);
+
+    window.addEventListener("resize", () => {
+      const h = Math.max(1, window.innerHeight - 48);
+      camera.aspect = window.innerWidth / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, h);
+    });
+
+    let lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      beltMat.map.offset.x -= dt * (running ? 0.55 : 0.15);
+      traySlide += (0 - traySlide) * Math.min(1, dt * 11);
+      trayGroup.position.x = traySlide;
+      trayGroup.rotation.y = Math.sin(now * 0.0012) * 0.08;
+      foodMeshes.forEach((m, idx) => {
+        const ty = idx === 0 ? 0.65 : 1;
+        m.scale.x += (1 - m.scale.x) * dt * 10;
+        m.scale.y += (ty - m.scale.y) * dt * 10;
+        m.scale.z += (1 - m.scale.z) * dt * 10;
+      });
+      sparks.forEach((s) => {
+        if (s.life > 0) {
+          s.life -= dt;
+          s.vy -= 9 * dt;
+          s.mesh.position.x += s.vx * dt;
+          s.mesh.position.y += s.vy * dt;
+          s.mesh.position.z += s.vz * dt;
+          if (s.life <= 0) s.mesh.visible = false;
+        }
+      });
+
+      if (running) {
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          endGame("time");
+        }
+        updateHUD();
+      }
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

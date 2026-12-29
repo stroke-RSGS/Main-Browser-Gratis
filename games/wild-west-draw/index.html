@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wild West Draw — Main Browser Gratis</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #451a03; color: #fef3c7; font-family: system-ui, -apple-system, sans-serif; }
+    .arena {
+      position: fixed; inset: 48px 0 0 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 20px;
+      background: linear-gradient(180deg, #b45309 0%, #78350f 55%, #451a03 100%);
+      cursor: pointer; touch-action: manipulation;
+    }
+    .arena.flash { background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #1c1917; }
+    .hud { position: fixed; top: 56px; left: 12px; right: 12px; z-index: 10; display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; pointer-events: none; }
+    .pill { background: rgba(28,25,23,0.75); border: 1px solid rgba(254,243,199,0.3); border-radius: 12px; padding: 6px 12px; color: #fef3c7; }
+    .signal { font-size: clamp(44px, 10vw, 76px); font-weight: 900; letter-spacing: 3px; margin: 12px 0; }
+    .sub { font-size: 16px; font-weight: 700; min-height: 24px; }
+    .btn {
+      margin-top: 22px; padding: 14px 28px; border-radius: 14px; border: 2px solid #fef3c7;
+      background: #1c1917; color: #fef3c7; font-weight: 900; font-size: 16px; cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="pill">Wins: <span id="ui-wins">0</span></div>
+    <div class="pill">Outlaw: <span id="ui-opp">520</span> ms</div>
+  </div>
+  <div class="arena" id="arena">
+    <div style="font-size:74px;" id="cowboy">🤠</div>
+    <div class="signal" id="signal">HIGH NOON</div>
+    <div class="sub" id="sub">Wait for DRAW! — tap early and you lose!</div>
+    <button class="btn" id="btn-start" type="button">START DUEL</button>
+  </div>
+
+  <script src="../../js/mbg-sdk.js"></script>
+  <script>
+  (function () {
+    const SLUG = "wild-west-draw";
+    const tb = MBG.mountTopBar({ title: "Wild West Draw", slug: SLUG });
+    const arena = document.getElementById("arena");
+    const sigEl = document.getElementById("signal");
+    const subEl = document.getElementById("sub");
+    const cowboy = document.getElementById("cowboy");
+    const btnStart = document.getElementById("btn-start");
+
+    let state = "idle"; // idle | wait | draw | done
+    let wins = 0, waitTimer = null, drawStart = 0, outlawTimer = null;
+    function outlawWindow() { return Math.max(210, 520 - wins * 38); }
+
+    function beginRound() {
+      clearTimeout(waitTimer); clearTimeout(outlawTimer);
+      state = "wait";
+      arena.classList.remove("flash");
+      btnStart.classList.add("hidden");
+      cowboy.textContent = "🤠";
+      sigEl.textContent = "STEADY...";
+      subEl.textContent = "Do NOT tap yet!";
+      document.getElementById("ui-opp").textContent = outlawWindow();
+      const delay = 1400 + Math.random() * 2600;
+      waitTimer = setTimeout(() => {
+        if (state !== "wait") return;
+        state = "draw";
+        drawStart = performance.now();
+        arena.classList.add("flash");
+        sigEl.textContent = "DRAW!";
+        subEl.textContent = "TAP NOW!";
+        MBG.audio.tone(880, 0.08, "square", 0.14);
+        outlawTimer = setTimeout(() => {
+          if (state !== "draw") return;
+          loseDuel("Too slow! The outlaw fired first.");
+        }, outlawWindow());
+      }, delay);
+    }
+
+    function loseDuel(reason) {
+      state = "done";
+      clearTimeout(waitTimer); clearTimeout(outlawTimer);
+      arena.classList.remove("flash");
+      cowboy.textContent = "💀";
+      sigEl.textContent = "OUTDRAWN";
+      subEl.textContent = reason;
+      wins = 0;
+      document.getElementById("ui-wins").textContent = "0";
+      btnStart.textContent = "TRY AGAIN";
+      btnStart.classList.remove("hidden");
+      MBG.audio.bad();
+      MBG.showAdHook("interstitial");
+    }
+
+    function triggerTap() {
+      if (state === "idle" || state === "done") return;
+      if (state === "wait") {
+        loseDuel("FOUL! You drew before the signal.");
+        return;
+      }
+      if (state === "draw") {
+        clearTimeout(outlawTimer);
+        const ms = Math.max(1, Math.round(performance.now() - drawStart));
+        state = "done";
+        wins++;
+        const best = MBG.saveHighScore(SLUG, ms, true);
+        tb.updateBest(best + " ms");
+        arena.classList.remove("flash");
+        cowboy.textContent = "🏆";
+        sigEl.textContent = ms + " ms!";
+        subEl.textContent = `Fastest gun wins! Outlaw was ${outlawWindow()} ms.`;
+        document.getElementById("ui-wins").textContent = wins;
+        btnStart.textContent = "NEXT OUTLAW";
+        btnStart.classList.remove("hidden");
+        MBG.audio.shot();
+        MBG.vibrate(30);
+      }
+    }
+
+    arena.addEventListener("pointerdown", (e) => {
+      if (e.target === btnStart) return;
+      triggerTap();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (state === "idle" || state === "done") beginRound();
+        else triggerTap();
+      }
+    });
+    btnStart.addEventListener("click", beginRound);
+    const saved = MBG.getHighScore(SLUG);
+    if (saved > 0) tb.updateBest(saved + " ms");
+  })();
+  </script>
+</body>
+</html>

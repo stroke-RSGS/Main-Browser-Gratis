@@ -1,0 +1,17 @@
+{
+  "name": "Main Browser Gratis (MBG)",
+  "short_name": "MBG Arcade",
+  "description": "Portal game web ringan Kopgab Merah Putih — 12 game 2D & 3D gratis tanpa login.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

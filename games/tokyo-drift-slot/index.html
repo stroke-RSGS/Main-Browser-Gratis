@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tokyo Drift Slot — Main Browser Gratis</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    canvas { position: fixed; inset: 48px 0 0 0; width: 100%; height: calc(100% - 48px); display: block; touch-action: manipulation; }
+    .hud { position: fixed; top: 56px; left: 12px; right: 12px; z-index: 10; display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; pointer-events: none; }
+    .pill { background: rgba(9,13,22,0.85); border: 1px solid rgba(236,72,153,0.45); border-radius: 12px; padding: 6px 12px; }
+    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(9,13,22,0.85); backdrop-filter: blur(6px); }
+    .panel { background: #1e1b4b; border: 1px solid rgba(236,72,153,0.5); border-radius: 22px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
+    .btn-start { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ec4899, #9333ea); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="pill">Score: <span id="ui-score">0</span> • x<span id="ui-mult">1</span></div>
+    <div class="pill">Lap <span id="ui-lap">1</span> • ❤️ <span id="ui-life">3</span></div>
+  </div>
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div style="font-size:48px;margin-bottom:6px;">🏎️</div>
+      <h1 id="ov-title" style="margin:0 0 8px;">Tokyo Drift Slot</h1>
+      <p id="ov-desc" style="color:#e2e8f0;font-size:14px;line-height:1.5;margin:0 0 16px;">Pure neon timing arcade! Tap or press <strong>SPACE</strong> when your car passes through the glowing <strong>GOLD APEX SLOT</strong> on each curve to chain multiplier drifts!</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#f472b6;"></div>
+      <button class="btn-start" id="btn-start" type="button">HIT SHIBUYA</button>
+    </div>
+  </div>
+
+  <script src="../../js/mbg-sdk.js"></script>
+  <script>
+  (function () {
+    const SLUG = "tokyo-drift-slot";
+    const tb = MBG.mountTopBar({ title: "Tokyo Drift Slot", slug: SLUG });
+    const cv = document.getElementById("c");
+    const ctx = cv.getContext("2d");
+    let W = 0, H = 0;
+    function resize() {
+      W = window.innerWidth; H = Math.max(240, window.innerHeight - 48);
+      cv.width = W; cv.height = H;
+    }
+    resize(); window.addEventListener("resize", resize);
+
+    let running = false, ang = 0, speed = 2.0, slotAng = 1.2, slotSpan = 0.55;
+    let score = 0, mult = 1, lives = 3, lap = 1, toast = "", toastT = 0;
+
+    function norm(a) { return ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); }
+
+    function moveSlot() {
+      slotAng = norm(ang + 1.4 + Math.random() * 2.2);
+      slotSpan = Math.max(0.28, 0.58 - mult * 0.03);
+    }
+
+    function driftTap() {
+      if (!running) return;
+      const d = Math.abs(Math.atan2(Math.sin(ang - slotAng), Math.cos(ang - slotAng)));
+      if (d <= slotSpan / 2) {
+        const pts = 50 * mult;
+        score += pts;
+        mult = Math.min(8, mult + 1);
+        speed = Math.min(4.6, speed + 0.18);
+        lap = 1 + Math.floor(score / 400);
+        toast = `APEX DRIFT! +${pts}`;
+        toastT = 0.55;
+        MBG.audio.coin();
+        MBG.vibrate(18);
+        moveSlot();
+      } else {
+        lives--;
+        mult = 1;
+        speed = Math.max(2.0, speed - 0.35);
+        toast = "MISSED SLOT!";
+        toastT = 0.55;
+        MBG.audio.bad();
+        MBG.vibrate(45);
+        if (lives <= 0) {
+          running = false;
+          const best = MBG.saveHighScore(SLUG, score);
+          tb.updateBest(best);
+          MBG.showAdHook("interstitial");
+          document.getElementById("overlay").classList.remove("hidden");
+          document.getElementById("ov-title").textContent = "Spun Out!";
+          document.getElementById("ov-desc").textContent = "Time your tap right inside the glowing golden apex zone.";
+          document.getElementById("ov-stats").textContent = `Score: ${score}  •  Best: ${best}`;
+          document.getElementById("btn-start").textContent = "DRIFT AGAIN";
+        }
+      }
+      document.getElementById("ui-score").textContent = score;
+      document.getElementById("ui-mult").textContent = mult;
+      document.getElementById("ui-lap").textContent = lap;
+      document.getElementById("ui-life").textContent = lives;
+    }
+
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); driftTap(); });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); if (running) driftTap(); }
+    });
+    document.getElementById("btn-start").addEventListener("click", () => {
+      running = true; ang = 0; speed = 2.1; score = 0; mult = 1; lives = 3; lap = 1;
+      moveSlot();
+      document.getElementById("overlay").classList.add("hidden");
+      document.getElementById("ui-score").textContent = "0";
+      document.getElementById("ui-mult").textContent = "1";
+      document.getElementById("ui-lap").textContent = "1";
+      document.getElementById("ui-life").textContent = "3";
+      MBG.audio.click();
+    });
+
+    let lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      if (running) ang = norm(ang + speed * dt);
+      toastT = Math.max(0, toastT - dt);
+
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H / 2;
+      const R = Math.min(W, H) * 0.34;
+
+      // Asphalt ring
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 44;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(236,72,153,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, R + 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, R - 22, 0, Math.PI * 2); ctx.stroke();
+
+      // Golden apex drift slot
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.arc(cx, cy, R, slotAng - slotSpan / 2, slotAng + slotSpan / 2); ctx.stroke();
+
+      // Car
+      const x = cx + Math.cos(ang) * R;
+      const y = cy + Math.sin(ang) * R;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang + Math.PI / 2 + 0.32); // stylish drift angle
+      ctx.fillStyle = "#ec4899";
+      ctx.fillRect(-11, -18, 22, 36);
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(-9, -18, 6, 4);
+      ctx.fillRect(3, -18, 6, 4);
+      ctx.restore();
+
+      // Center indicator
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 22px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(toastT > 0 ? toast : "TAP IN GOLD!", cx, cy + 8);
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

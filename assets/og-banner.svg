@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="60%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#ef4444"/>
+  <rect x="0" y="14" width="1200" height="14" fill="#f8fafc"/>
+  <circle cx="980" cy="315" r="210" fill="#ef4444" opacity="0.12"/>
+  <circle cx="980" cy="315" r="145" fill="#fbbf24" opacity="0.12"/>
+  <text x="80" y="210" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="28" fill="#fca5a5" letter-spacing="4">KOPGAB MERAH PUTIH • PARODI HIBURAN</text>
+  <text x="80" y="325" font-family="system-ui,Arial,sans-serif" font-weight="900" font-size="92" fill="#f8fafc">Main Browser Gratis</text>
+  <text x="80" y="405" font-family="system-ui,Arial,sans-serif" font-weight="500" font-size="36" fill="#cbd5e1">12 Game 2D &amp; 3D Ringan • Tanpa Login • Langsung Main di HP</text>
+  <rect x="80" y="460" width="280" height="64" rx="16" fill="#ef4444"/>
+  <text x="220" y="502" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="28" fill="#ffffff">PLAY SEKARANG</text>
+  <text x="1080" y="345" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="900" font-size="112" fill="#f8fafc" opacity="0.9">MBG</text>
+</svg>

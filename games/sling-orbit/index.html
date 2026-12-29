@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sling Orbit — Main Browser Gratis</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    canvas { position: fixed; inset: 48px 0 0 0; width: 100%; height: calc(100% - 48px); display: block; touch-action: none; }
+    .hud { position: fixed; top: 56px; left: 12px; right: 12px; z-index: 10; display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; pointer-events: none; }
+    .pill { background: rgba(15,23,42,0.8); border: 1px solid rgba(56,189,248,0.35); border-radius: 12px; padding: 6px 12px; }
+    .hint { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 800; color: #7dd3fc; pointer-events: none; opacity: 0.85; }
+    .overlay { position: fixed; inset: 48px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(2,6,23,0.82); backdrop-filter: blur(6px); }
+    .panel { background: #0f172a; border: 1px solid rgba(56,189,248,0.35); border-radius: 22px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
+    .btn-start { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="pill">Score: <span id="ui-score">0</span></div>
+    <div class="pill">Alt: <span id="ui-alt">0</span>m</div>
+  </div>
+  <div class="hint">HOLD to orbit nearest planet • RELEASE to slingshot</div>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div style="font-size:48px;margin-bottom:6px;">🪐</div>
+      <h1 id="ov-title" style="margin:0 0 8px;">Sling Orbit</h1>
+      <p id="ov-desc" style="color:#cbd5e1;font-size:14px;line-height:1.5;margin:0 0 16px;">Hold anywhere (or <strong>SPACE</strong>) to tether to the nearest planet, swing around, and release to launch upward! Grab glowing stars and don't drift off-screen.</p>
+      <div id="ov-stats" style="margin-bottom:14px;font-weight:800;color:#38bdf8;"></div>
+      <button class="btn-start" id="btn-start" type="button">LAUNCH</button>
+    </div>
+  </div>
+
+  <script src="../../js/mbg-sdk.js"></script>
+  <script>
+  (function () {
+    const SLUG = "sling-orbit";
+    const tb = MBG.mountTopBar({ title: "Sling Orbit", slug: SLUG });
+    const cv = document.getElementById("c");
+    const ctx = cv.getContext("2d");
+
+    let W = 0, H = 0;
+    function resize() {
+      W = window.innerWidth;
+      H = Math.max(200, window.innerHeight - 48);
+      cv.width = W; cv.height = H;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    let running = false, holding = false;
+    let ship, planets, stars, camY, score, startY, anchor, orbitAng, orbitRad, orbitDir, orbitSpeed;
+
+    function addPlanet(y) {
+      const margin = 90;
+      const x = margin + Math.random() * Math.max(80, W - margin * 2);
+      const r = 20 + Math.random() * 14;
+      const hues = ["#38bdf8", "#a855f7", "#f59e0b", "#10b981", "#ec4899"];
+      const col = hues[Math.floor(Math.random() * hues.length)];
+      planets.push({ x, y, r, col });
+      if (Math.random() < 0.85) {
+        stars.push({ x: x + (Math.random() > 0.5 ? 65 : -65), y: y - 70, got: false });
+      }
+    }
+
+    function reset() {
+      planets = []; stars = [];
+      startY = 0; camY = -H * 0.55; score = 0; anchor = null;
+      const firstX = W / 2;
+      planets.push({ x: firstX, y: -140, r: 26, col: "#38bdf8" });
+      for (let y = -340; y > -2600; y -= 195 + Math.random() * 45) addPlanet(y);
+      ship = { x: firstX - 55, y: 40, vx: 65, vy: -290 };
+      document.getElementById("ui-score").textContent = "0";
+      document.getElementById("ui-alt").textContent = "0";
+    }
+
+    function latch() {
+      if (!running) return;
+      holding = true;
+      let best = null, bestD = 230;
+      for (const p of planets) {
+        const d = Math.hypot(p.x - ship.x, p.y - ship.y);
+        if (d < bestD) { bestD = d; best = p; }
+      }
+      if (best) {
+        anchor = best;
+        orbitRad = Math.max(best.r + 22, bestD);
+        orbitAng = Math.atan2(ship.y - best.y, ship.x - best.x);
+        const rx = ship.x - best.x, ry = ship.y - best.y;
+        const cross = rx * ship.vy - ry * ship.vx;
+        orbitDir = cross >= 0 ? 1 : -1;
+        const spd = Math.max(240, Math.min(430, Math.hypot(ship.vx, ship.vy)));
+        orbitSpeed = spd / orbitRad;
+        MBG.audio.click();
+      }
+    }
+
+    function release() {
+      holding = false;
+      if (anchor) {
+        const tang = orbitSpeed * orbitRad * 1.12;
+        ship.vx = -Math.sin(orbitAng) * orbitDir * tang;
+        ship.vy = Math.cos(orbitAng) * orbitDir * tang;
+        anchor = null;
+        MBG.audio.jump();
+      }
+    }
+
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); latch(); });
+    window.addEventListener("pointerup", () => { if (holding) release(); });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !e.repeat) { e.preventDefault(); if (running) latch(); }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") { if (holding) release(); }
+    });
+
+    function gameOver() {
+      running = false; anchor = null; holding = false;
+      const finalScore = Math.floor(score);
+      const best = MBG.saveHighScore(SLUG, finalScore);
+      tb.updateBest(best);
+      MBG.audio.crash();
+      MBG.showAdHook("interstitial");
+      document.getElementById("overlay").classList.remove("hidden");
+      document.getElementById("ov-title").textContent = "Lost in Deep Space";
+      document.getElementById("ov-desc").textContent = "Release at the upward tangent to keep climbing!";
+      document.getElementById("ov-stats").textContent = `Score: ${finalScore}  •  Best: ${best}`;
+      document.getElementById("btn-start").textContent = "FLY AGAIN";
+    }
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      reset(); running = true;
+      document.getElementById("overlay").classList.add("hidden");
+      MBG.audio.click();
+    });
+
+    reset();
+    let lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.04, (now - lastT) / 1000);
+      lastT = now;
+
+      if (running) {
+        if (anchor) {
+          orbitAng += orbitDir * orbitSpeed * dt;
+          ship.x = anchor.x + Math.cos(orbitAng) * orbitRad;
+          ship.y = anchor.y + Math.sin(orbitAng) * orbitRad;
+          ship.vx = -Math.sin(orbitAng) * orbitDir * orbitSpeed * orbitRad;
+          ship.vy = Math.cos(orbitAng) * orbitDir * orbitSpeed * orbitRad;
+        } else {
+          ship.x += ship.vx * dt;
+          ship.y += ship.vy * dt;
+        }
+
+        const alt = Math.max(0, Math.floor((startY - ship.y) / 10));
+        if (alt > score) score = alt;
+        camY += ((ship.y - H * 0.56) - camY) * Math.min(1, dt * 6);
+
+        // Recycle/generate planets ahead
+        const highest = planets.reduce((m, p) => Math.min(m, p.y), 0);
+        if (highest > camY - 600) {
+          for (let y = highest - 200; y > camY - 1200; y -= 200 + Math.random() * 45) addPlanet(y);
+        }
+
+        // Stars
+        stars.forEach((s) => {
+          if (!s.got && Math.hypot(s.x - ship.x, s.y - ship.y) < 28) {
+            s.got = true; score += 25; MBG.audio.coin();
+          }
+        });
+
+        // Out of bounds
+        if (ship.x < -80 || ship.x > W + 80 || ship.y > camY + H + 120) {
+          gameOver();
+        }
+
+        document.getElementById("ui-score").textContent = Math.floor(score);
+        document.getElementById("ui-alt").textContent = alt;
+      }
+
+      // Render starfield
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      for (let i = 0; i < 40; i++) {
+        const sx = (i * 197) % W;
+        const sy = ((i * 311 - camY * 0.25) % H + H) % H;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+
+      ctx.save();
+      ctx.translate(0, -camY);
+
+      // Tether line
+      if (anchor) {
+        ctx.strokeStyle = "rgba(56,189,248,0.85)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(ship.x, ship.y); ctx.lineTo(anchor.x, anchor.y); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Planets
+      planets.forEach((p) => {
+        if (p.y < camY - 100 || p.y > camY + H + 100) return;
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 120, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.beginPath(); ctx.arc(p.x - p.r * 0.28, p.y - p.r * 0.28, p.r * 0.35, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Stars
+      stars.forEach((s) => {
+        if (s.got || s.y < camY - 60 || s.y > camY + H + 60) return;
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(s.x, s.y, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Ship
+      const ang = Math.atan2(ship.vy, ship.vx);
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(14, 0); ctx.lineTo(-10, -8); ctx.lineTo(-6, 0); ctx.lineTo(-10, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(2, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

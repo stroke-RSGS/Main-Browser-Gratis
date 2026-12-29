@@ -1,0 +1,9 @@
+# ads.txt — Main Browser Gratis (MBG) / Kopgab Merah Putih
+# Hapus tanda "#" di depan baris di bawah ini setelah akun jaringan iklan Anda disetujui.
+# Ganti pub-0000000000000000 dengan Publisher ID asli Anda.
+#
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+#
+# Contoh mitra H5 Games / header bidding tambahan (opsional):
+# gamedistribution.com, YOUR_ID_HERE, DIRECT
+# adinplay.com, YOUR_ID_HERE, DIRECT

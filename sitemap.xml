@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ganti contoh-domain-mbg.com dengan domain asli Anda sebelum submit ke Search Console -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://contoh-domain-mbg.com/index.html</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/about.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/privacy.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/terms.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/mbg-simulator/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/kopdes-simulator/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/nyelip-tol-jakarta/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/gorengan-rush/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/parkir-gang-sempit/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/balap-karung-17an/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/sling-orbit/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/flow-lock/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/slipstream-dash/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/burger-stack/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/wild-west-draw/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://contoh-domain-mbg.com/games/tokyo-drift-slot/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+</urlset>
